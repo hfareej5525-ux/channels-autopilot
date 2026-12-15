@@ -1,0 +1,54 @@
+name: 2 Approve or reject
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: write
+  issues: write
+  actions: read
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+jobs:
+  decide:
+    if: >-
+      github.event.issue.pull_request == null &&
+      github.event.issue.state == 'open' &&
+      contains(github.event.issue.labels.*.name, 'autopilot') &&
+      github.event.comment.user.login == github.repository_owner &&
+      (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/reject'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: pip install -q google-api-python-client google-auth requests
+      - name: Get the videos of that day
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          RUN=$(printf '%s' "$BODY" | grep -o 'autopilot run=[0-9]*' | head -1 | cut -d= -f2)
+          gh run download "$RUN" -n "batch-$RUN" -D out
+      - name: Schedule (YouTube + Facebook) or delete
+        env:
+          CMD: ${{ github.event.comment.body }}
+          YT_TOKEN_3_EDUCATION: ${{ secrets.YT_TOKEN_3_EDUCATION }}
+          YT_TOKEN_2_WHAT_IF: ${{ secrets.YT_TOKEN_2_WHAT_IF }}
+          FB_3_EDUCATION: ${{ secrets.FB_3_EDUCATION }}
+          FB_2_WHAT_IF: ${{ secrets.FB_2_WHAT_IF }}
+        run: python autopilot/publish.py decide out "$CMD" > result.md
+      - name: Save + reply + close
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "autopilot"
+          git config user.email "autopilot@users.noreply.github.com"
+          git add autopilot/slots.json
+          git commit -m "autopilot: schedule" || true
+          git pull --rebase || true
+          git push || true
+          [ -s result.md ] || echo "⚠ ஏதோ பிழை — Actions-இல் பாருங்கள்." > result.md
+          gh issue comment ${{ github.event.issue.number }} --body-file result.md
+          gh issue close ${{ github.event.issue.number }}
