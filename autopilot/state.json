@@ -6,5 +6,12 @@
   "topic": 0,
   "v": 2
  },
- "pa_last": "2026-12-16"
+ "pa_last": "2026-12-16",
+ "wi_done": [
+  "What if Earth and Mars swapped orbits?"
+ ],
+ "wi_n": 2,
+ "wi_cat": 1,
+ "wi_hook": 1,
+ "wi_last": "2026-12-16"
 }
