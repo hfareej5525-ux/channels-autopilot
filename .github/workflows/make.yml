@@ -1,0 +1,63 @@
+name: 1 Make videos (daily)
+on:
+  schedule:
+    - cron: '30 20 * * *'          # 02:00 Sri Lanka time, every day
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'auto / pa / whatif'
+        default: 'auto'
+permissions:
+  contents: write
+  issues: write
+  actions: read
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install tools
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-color-emoji fonts-noto-core ffmpeg
+          pip install -q google-api-python-client google-auth requests
+      - name: Write scripts, voices and videos (Gemini + studio)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PW_CHANNEL: chrome
+        run: node autopilot/make.mjs "${{ github.event.inputs.channel || 'auto' }}"
+      - name: Sound to AAC
+        run: bash autopilot/aac.sh out
+      - name: YouTube private previews
+        env:
+          YT_TOKEN_3_EDUCATION: ${{ secrets.YT_TOKEN_3_EDUCATION }}
+          YT_TOKEN_2_WHAT_IF: ${{ secrets.YT_TOKEN_2_WHAT_IF }}
+        run: python autopilot/publish.py stage out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: batch-${{ github.run_id }}
+          path: out
+          retention-days: 7
+      - name: Save memory + ask for approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "autopilot"
+          git config user.email "autopilot@users.noreply.github.com"
+          git add autopilot/state.json
+          git commit -m "autopilot: memory" || true
+          git pull --rebase || true
+          git push || true
+          gh label create autopilot --color 0E8A16 2>/dev/null || true
+          python autopilot/publish.py issue out ${{ github.run_id }} > body.md
+          gh issue create --title "📦 Videos $(TZ=Asia/Colombo date +%d-%b) — approve?" --label autopilot --body-file body.md
+ 
