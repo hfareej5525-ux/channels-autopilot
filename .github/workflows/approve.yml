@@ -5,7 +5,7 @@ on:
 permissions:
   contents: write
   issues: write
-  actions: read
+  actions: write
 concurrency:
   group: autopilot
   cancel-in-progress: false
@@ -42,6 +42,7 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
         run: |
           git config user.name "autopilot"
           git config user.email "autopilot@users.noreply.github.com"
@@ -51,4 +52,11 @@ jobs:
           git push || true
           [ -s result.md ] || echo "⚠ ஏதோ பிழை — Actions-இல் பாருங்கள்." > result.md
           gh issue comment ${{ github.event.issue.number }} --body-file result.md
-          gh issue close ${{ github.event.issue.number }}
+          if [ "$(cat decide_status.txt 2>/dev/null)" = "ok" ]; then
+            gh issue close ${{ github.event.issue.number }}
+            # everything is scheduled: delete that day's video files from GitHub storage
+            RUN=$(printf '%s' "$BODY" | grep -o 'autopilot run=[0-9]*' | head -1 | cut -d= -f2)
+            for A in $(gh api "repos/${{ github.repository }}/actions/runs/$RUN/artifacts" --jq '.artifacts[].id'); do
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$A" || true
+            done
+          fi
