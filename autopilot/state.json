@@ -8,10 +8,11 @@
  },
  "pa_last": "2026-12-16",
  "wi_done": [
-  "What if Earth and Mars swapped orbits?"
+  "What if Earth and Mars swapped orbits?",
+  "What if the Gulf Stream stopped?"
  ],
- "wi_n": 2,
- "wi_cat": 1,
- "wi_hook": 1,
+ "wi_n": 3,
+ "wi_cat": 2,
+ "wi_hook": 2,
  "wi_last": "2026-12-16"
 }
