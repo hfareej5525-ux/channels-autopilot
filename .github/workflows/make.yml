@@ -36,18 +36,22 @@ jobs:
           PW_CHANNEL: chrome
         run: node autopilot/make.mjs "${{ github.event.inputs.channel || 'auto' }}"
       - name: Sound to AAC
+        if: always() && hashFiles('out/*/publish_plan.json') != ''
         run: bash autopilot/aac.sh out
       - name: YouTube private previews
+        if: always() && hashFiles('out/*/publish_plan.json') != ''
         env:
           YT_TOKEN_3_EDUCATION: ${{ secrets.YT_TOKEN_3_EDUCATION }}
           YT_TOKEN_2_WHAT_IF: ${{ secrets.YT_TOKEN_2_WHAT_IF }}
         run: python autopilot/publish.py stage out
       - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('out/*/publish_plan.json') != ''
         with:
           name: batch-${{ github.run_id }}
           path: out
           retention-days: 7
       - name: Save memory + ask for approval
+        if: always() && hashFiles('out/*/publish_plan.json') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -60,4 +64,3 @@ jobs:
           gh label create autopilot --color 0E8A16 2>/dev/null || true
           python autopilot/publish.py issue out ${{ github.run_id }} > body.md
           gh issue create --title "📦 Videos $(TZ=Asia/Colombo date +%d-%b) — approve?" --label autopilot --body-file body.md
- 
