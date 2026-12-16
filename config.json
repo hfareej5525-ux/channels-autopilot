@@ -1,0 +1,26 @@
+{
+  "timezone": "Asia/Colombo",
+  "gemini": {
+    "text_models": ["gemini-flash-latest", "gemini-3.5-flash"],
+    "tts_models": ["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts"],
+    "tts_gap_seconds": 25
+  },
+  "pa": {
+    "enabled": true,
+    "videos_per_day": 2,
+    "audience": "all",
+    "voice": "Puck",
+    "times": ["07:30", "18:30"],
+    "youtube_url": "https://www.youtube.com/@Pause_and_Answer",
+    "facebook_url": "https://www.facebook.com/share/1ACUN4iZxg/"
+  },
+  "whatif": {
+    "enabled": true,
+    "every_days": 5,
+    "voice": "Charon",
+    "times": ["18:30"],
+    "youtube_url": "",
+    "facebook_url": "https://www.facebook.com/share/1DtuinNeyR/",
+    "categories": ["space", "earth", "body", "animals", "physics", "tech", "history", "you"]
+  }
+}
