@@ -1,5 +1,78 @@
 {
- "pa_hist": [],
+ "pa_hist": [
+  {
+   "b": "B20261216-2",
+   "k": "3612_|24",
+   "a": "",
+   "t": "3 6 12 _ → 24"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "findthedifferentone|🐠|🐟|🐠",
+   "a": "",
+   "t": "[spot] 🐟 🐠 Find the different one! → 🐠"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "lilyisolderthanmaxmaxisolderthanzoewhoistheoldest|lily",
+   "a": "lily",
+   "t": "Lily is older than Max. Max is older than Zoe. Who is the oldest? → Lily"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "whathastobebrokenbeforeyoucanuseit|anegg",
+   "a": "anegg",
+   "t": "What has to be broken before you can use it? → An egg"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "followthebluegem|b|💎|abc",
+   "a": "",
+   "t": "[shell] 💎 A/B/C Follow the blue gem! → B"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "whichoneisdifferent|🌵",
+   "a": "",
+   "t": "Which one is different? → 🌵"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "whichpathreachesthecozyhome|🐭|🏠|🐭🐱🐶",
+   "a": "",
+   "t": "[path] 🏠 🐭/🐱/🐶 Which path reaches the cozy home? → 🐭"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "rememberthesewhichonedisappears|🪐|🧠|🚀🛸🪐🌍🛰️☄️",
+   "a": "",
+   "t": "[memory] 🧠 🚀/🛸/🪐/🌍/🛰️/☄️ Remember these! Which one disappears? → 🪐"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "5+3×2=|11",
+   "a": "",
+   "t": "5 + 3 × 2 = ? → 11"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "wouldyouratherexplorethedeepoceanorouterspace||🤔|🌊deepocean🚀outerspace",
+   "a": "",
+   "t": "[choose] 🤔 🌊 Deep ocean/🚀 Outer space Would you rather explore the deep ocean or outer space? → "
+  },
+  {
+   "b": "B20261216-2",
+   "k": "ace_|g",
+   "a": "",
+   "t": "A C E _ → G"
+  },
+  {
+   "b": "B20261216-2",
+   "k": "ispeakwithoutamouthandhearwithoutearsihavenobodybuticomealivewithwindwhatami|anecho",
+   "a": "anecho",
+   "t": "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I? → An echo"
+  }
+ ],
  "pa_mix": {
   "kids": 0,
   "all": 6,
