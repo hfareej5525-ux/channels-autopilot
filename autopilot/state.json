@@ -71,6 +71,78 @@
    "k": "ispeakwithoutamouthandhearwithoutearsihavenobodybuticomealivewithwindwhatami|anecho",
    "a": "anecho",
    "t": "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I? → An echo"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "149_|16",
+   "a": "",
+   "t": "1 4 9 _ → 16"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "whichoneisdifferent🐬🐳🦈🦅|🦅",
+   "a": "",
+   "t": "Which one is different? 🐬 🐳 🦈 🦅 → 🦅"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "ifyesterdaywastwodaysbeforethursdaywhatdayistoday|wednesday",
+   "a": "wednesday",
+   "t": "If yesterday was two days before Thursday, what day is today? → Wednesday"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "findthedifferentone|🐧|🦉|🐧",
+   "a": "",
+   "t": "[spot] 🦉 🐧 Find the different one! → 🐧"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "whathasaheadandatailbutnobody|acoin",
+   "a": "acoin",
+   "t": "What has a head and a tail, but no body? → A coin"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "threefriendssitonabenchsamisontheleftofbenbenisontheleftofpatwhoisinthemiddle|ben",
+   "a": "ben",
+   "t": "Three friends sit on a bench. Sam is on the left of Ben. Ben is on the left of Pat. Who is in the middle? → Ben"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "followthegoldenstar|c|🌟|abc",
+   "a": "",
+   "t": "[shell] 🌟 A/B/C Follow the golden star! → C"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "🐝+🍯=|honeybee",
+   "a": "honeybee",
+   "t": "🐝 + 🍯 = ? → Honeybee"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "if3turtlestake3minutestoeat3leaveshowmanyminutesfor1turtletoeat1leaf|3minutes",
+   "a": "",
+   "t": "If 3 turtles take 3 minutes to eat 3 leaves, how many minutes for 1 turtle to eat 1 leaf? → 3 minutes"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "whichpathreachesthehoney|🐻|🍯|🐻🦊🐰",
+   "a": "",
+   "t": "[path] 🍯 🐻/🦊/🐰 Which path reaches the honey? → 🐻"
+  },
+  {
+   "b": "B20261217-2",
+   "k": "wouldyouratherflylikeabirdorswimlikeadolphin||🤔|🦅flylikeabird🐬swimlikeadolphin",
+   "a": "",
+   "t": "[choose] 🤔 🦅 Fly like a bird/🐬 Swim like a dolphin Would you rather fly like a bird or swim like a dolphin? → "
+  },
+  {
+   "b": "B20261217-2",
+   "k": "youenteradarkroomwithasinglematchthereisanoillampacandleandawoodstovewhatdoyoulightfirst|thematch",
+   "a": "thematch",
+   "t": "You enter a dark room with a single match. There is an oil lamp, a candle, and a wood stove. What do you light first? → The match"
   }
  ],
  "pa_mix": {
@@ -79,7 +151,7 @@
   "topic": 0,
   "v": 2
  },
- "pa_last": "2026-12-16",
+ "pa_last": "2026-12-18",
  "wi_done": [
   "What if Earth and Mars swapped orbits?",
   "What if the Gulf Stream stopped?"
