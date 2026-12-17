@@ -1,0 +1,72 @@
+name: 3 Publish inbox
+on:
+  push:
+    branches: [inbox]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: publish-inbox
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+      - name: Get the inbox
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" refs/heads/inbox >/dev/null; then
+            git clone --depth 1 --branch inbox "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" box
+            echo "HAS_INBOX=1" >> "$GITHUB_ENV"
+          else
+            echo "Inbox is empty."
+          fi
+      - name: Install tools
+        if: env.HAS_INBOX == '1'
+        run: pip install -q google-api-python-client google-auth requests
+      - name: Schedule on YouTube + Facebook
+        if: env.HAS_INBOX == '1'
+        working-directory: main
+        env:
+          YT_TOKEN_4_ISLAMIC_PHONE: ${{ secrets.YT_TOKEN_4_ISLAMIC_PHONE }}
+          YT_TOKEN_3_EDUCATION: ${{ secrets.YT_TOKEN_3_EDUCATION }}
+          YT_TOKEN_2_WHAT_IF: ${{ secrets.YT_TOKEN_2_WHAT_IF }}
+          FB_4_ISLAMIC_PHONE: ${{ secrets.FB_4_ISLAMIC_PHONE }}
+          FB_3_EDUCATION: ${{ secrets.FB_3_EDUCATION }}
+          FB_2_WHAT_IF: ${{ secrets.FB_2_WHAT_IF }}
+        run: python autopilot/publish.py inbox ../box/inbox > ../result.md
+      - name: Save, clean the inbox, tell the phone
+        if: always() && env.HAS_INBOX == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd main
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          git add autopilot/slots.json; git commit -m "inbox: schedule" || true
+          git pull --rebase || true; git push || true
+          cd ../box
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          HEAD_SHA=$(git rev-parse HEAD)
+          if [ -s ../main/finished.txt ]; then
+            while read -r d; do [ -n "$d" ] && git rm -r -q "inbox/$d"; done < ../main/finished.txt
+          fi
+          if [ -z "$(git ls-files inbox)" ]; then
+            # everything done: delete the inbox branch (only if nobody sent something new meanwhile)
+            git push --force-with-lease=inbox:$HEAD_SHA origin :inbox || echo "new videos arrived - the next run takes them"
+          else
+            git commit -q -m "inbox: done part" || true
+            git push origin HEAD:inbox || echo "new videos arrived - the next run takes them"
+          fi
+          cd ..
+          [ -s result.md ] || echo "⚠ ஏதோ பிழை — Actions-இல் பாருங்கள்." > result.md
+          OWNER="${{ github.repository_owner }}"
+          { echo "@$OWNER ☁ Publish முடிவு:"; echo; cat result.md; } > body.md
+          gh label create published --color 1D76DB 2>/dev/null || true
+          N=$(gh issue create --title "☁ Published $(TZ=Asia/Colombo date '+%d-%b %H:%M')" --label published --body-file body.md | grep -o '[0-9]*$')
+          if [ "$(cat main/inbox_status.txt 2>/dev/null)" = "ok" ] && [ -n "$N" ]; then gh issue close "$N"; fi
