@@ -23,7 +23,7 @@ STATE_F = HERE / "slots.json"   # only the approve step writes this file
 TZ = ZoneInfo(CFG.get("timezone", "Asia/Colombo"))
 GRAPH, GRAPH_VIDEO = "https://graph.facebook.com/v25.0", "https://graph-video.facebook.com/v25.0"
 CATEGORY = {"Education": "27", "Science & Technology": "28", "Entertainment": "24", "Film & Animation": "1"}
-CH_KEY = {"3_Education": "pa", "2_What_If": "whatif"}
+CH_KEY = {"3_Education": "pa", "2_What_If": "whatif", "1_Lantern_Coast": "lantern", "4_Islamic_Phone": "tafsir"}
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube"]
 
 
@@ -91,7 +91,7 @@ def yt_playlist(api, title, cache={}):
 
 
 def link_text(item, channel):
-    c = CFG[CH_KEY[channel]]
+    c = CFG.get(CH_KEY.get(channel, ""), {})
     y, f = c.get("youtube_url", ""), c.get("facebook_url", "")
     d = item["youtube"].get("description", "")
     if f and f not in d:
@@ -171,7 +171,7 @@ def cmd_issue(out, run_id):
 
 # ---------------- time slots ----------------
 def next_slot(st, channel):
-    times = CFG[CH_KEY[channel]]["times"]
+    times = CFG.get(CH_KEY.get(channel, ""), {}).get("times") or ["18:30"]
     last = st.get("slot_" + channel)
     now = dt.datetime.now(TZ) + dt.timedelta(hours=1)
     cand = max(now, dt.datetime.fromisoformat(last).astimezone(TZ) + dt.timedelta(minutes=1)) if last else now
@@ -328,11 +328,92 @@ def cmd_decide(out, comment):
     print("\n".join(res))
 
 
+def cmd_inbox(inbox):
+    """Videos sent from the Tafsir / Lantern apps (☁ Publish): already checked by you, so they are
+    scheduled straight away (YouTube + Facebook) at the time the app planned, or the next free slot.
+    Safe to run again: finished steps are remembered (slots.json "done"), nothing is posted twice."""
+    st = state()
+    done_all = st.setdefault("done", {})
+    res, finished = [], []
+    for p, plan in plans(inbox):
+        folder, ch = p.parent, plan["channel"]
+        api, fb = yt(ch), fb_conf(ch)
+        bad = 0
+        res.append(f"### {plan.get('channel_name', ch)} · {plan.get('batch', '')}")
+        for it in plan["items"]:
+            name = it["file"]
+            parts = sorted(folder.glob(name + ".part*"))
+            path = folder / name
+            if parts and not path.exists():
+                with open(path, "wb") as o:
+                    for x in parts:
+                        o.write(x.read_bytes())
+            title = it["youtube"]["title"]
+            rec = done_all.setdefault(f"{ch}/{plan.get('batch', '')}/{name}", {})
+            try:
+                link_text(it, ch)
+                if rec.get("when"):
+                    when = dt.datetime.fromisoformat(rec["when"])
+                else:
+                    want = it.get("publish_at")
+                    when = dt.datetime.fromisoformat(want.replace("Z", "+00:00")).astimezone(TZ) if want else None
+                    if not when or when < dt.datetime.now(TZ) + dt.timedelta(minutes=20):
+                        when = next_slot(st, ch)
+                    rec["when"] = when.isoformat()
+                errs = []
+                if api and not rec.get("youtube"):
+                    try:
+                        rec["youtube"] = yt_insert_scheduled(api, path, it, when)
+                        pl = yt_playlist(api, it["youtube"].get("playlist"))
+                        if pl:
+                            try:
+                                api.playlistItems().insert(part="snippet", body={"snippet": {"playlistId": pl, "resourceId": {
+                                    "kind": "youtube#video", "videoId": rec["youtube"]}}}).execute()
+                            except Exception as e:
+                                print("playlist:", e)
+                        pin = it["youtube"].get("pinned_comment")
+                        if pin:
+                            try:
+                                api.commentThreads().insert(part="snippet", body={"snippet": {"videoId": rec["youtube"],
+                                    "topLevelComment": {"snippet": {"textOriginal": pin[:9000]}}}}).execute()
+                            except Exception as e:
+                                print("comment (can be added by hand later):", e)
+                    except Exception as e:
+                        errs.append("YouTube: " + str(e)[:200])
+                if fb and not rec.get("facebook"):
+                    try:
+                        rec["facebook"] = fb_upload(fb, path, it, when)
+                    except Exception as e:
+                        errs.append("Facebook: " + str(e)[:200])
+                got = [x for x, k in (("YouTube", "youtube"), ("Facebook", "facebook")) if rec.get(k)]
+                miss = [x for x, ok in (("YouTube", api), ("Facebook", fb)) if not ok]
+                if errs:
+                    bad += 1
+                    res.append(f"⚠ {title} — {when.strftime('%d %b %H:%M')} — முடிந்தது: {' + '.join(got) or 'ஒன்றுமில்லை'}; பிழை: {' | '.join(errs)}")
+                else:
+                    res.append(f"✅ {title} — {when.strftime('%d %b %H:%M')} ({' + '.join(got)})" + (f" · token இல்லை: {', '.join(miss)}" if miss else ""))
+            except Exception as e:
+                bad += 1
+                res.append(f"⚠ {title} — பிழை: {str(e)[:300]}")
+            save_state(st)
+        if not bad:
+            finished.append(folder.name)
+    save_state(st)
+    Path("finished.txt").write_text("\n".join(finished))
+    left = len(list(plans(inbox))) - len(finished)
+    if left:
+        res += ["", f"⚠ {left} தொகுப்பில் பிழை — GitHub → Actions → **3 Publish inbox** → Run workflow அழுத்தினால் மீதி மட்டும் மீண்டும் முயலும் (இரட்டைப் பதிவு ஆகாது)."]
+    Path("inbox_status.txt").write_text("problems" if left else "ok")
+    print("\n".join(res))
+
+
 if __name__ == "__main__":
     cmd, out = sys.argv[1], sys.argv[2]
     if cmd == "stage":
         cmd_stage(out)
     elif cmd == "issue":
         cmd_issue(out, sys.argv[3])
+    elif cmd == "inbox":
+        cmd_inbox(out)
     elif cmd == "decide":
         cmd_decide(out, sys.argv[3])
