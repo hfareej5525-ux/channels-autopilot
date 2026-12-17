@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lantern Control</title>
+<style>
+  :root{
+    --bg:#0b0e14; --card:#141922; --card2:#1b222e; --text:#e8ecf3; --mut:#8793a8;
+    --accent:#4da3ff; --ok:#2fbf71; --bad:#ff5c5c; --border:#242c3a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:14px;padding-bottom:60px}
+  h1{font-size:20px;margin:4px 0 2px}
+  .sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 14px;font-size:14px}
+  .btn{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+  .btn:active{opacity:.7}
+  .btn-ok{background:var(--ok);color:#06240f;font-weight:600}
+  .btn-bad{background:var(--bad);color:#2a0606;font-weight:600}
+  .btn-accent{background:var(--accent);color:#031226;font-weight:600}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
+  .gear{background:none;border:none;color:var(--mut);font-size:20px;padding:4px 8px}
+  textarea,input[type=text],input[type=password]{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px;font-size:14px}
+  textarea{min-height:70px;resize:vertical}
+  .msg{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:14px;white-space:pre-wrap;line-height:1.4}
+  .msg.me{background:#1d2b3f}
+  .msg.bot{background:var(--card2);border:1px solid var(--border)}
+  .msg .who{font-size:11px;color:var(--mut);margin-bottom:4px}
+  .timeline{max-height:360px;overflow-y:auto;margin-bottom:10px;padding-right:2px}
+  .mut{color:var(--mut);font-size:13px}
+  .pill{display:inline-block;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--mut)}
+  .check{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+  .hidden{display:none}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid var(--mut);border-top-color:var(--text);border-radius:50%;animation:sp 0.8s linear infinite;margin-right:6px;vertical-align:-1px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>🏮 Lantern Control</h1>
+    <div class="sub">கதை யோசனை அனுப்பவும், Worker பதிலை approve பண்ணவும்</div>
+  </div>
+  <button class="gear" onclick="toggleSettings()">⚙</button>
+</div>
+
+<div id="settingsBox" class="card hidden"></div>
+<div id="newIdeaBox" class="card"></div>
+<div id="list"></div>
+
+<script>
+const DEFAULT_REPO = 'hfareej5525-ux/lantern-worker';
+
+function cfg(){ try{ return JSON.parse(localStorage.getItem('lantern_cfg')||'null') }catch(e){ return null } }
+function saveCfg(c){ localStorage.setItem('lantern_cfg', JSON.stringify(c)) }
+
+async function gh(path, opt={}){
+  const c = cfg();
+  if(!c || !c.token) throw new Error('settings இல்லை');
+  const res = await fetch('https://api.github.com'+path, {
+    ...opt,
+    headers:{
+      'Authorization':'Bearer '+c.token,
+      'Accept':'application/vnd.github+json',
+      ...(opt.body?{'Content-Type':'application/json'}:{}),
+      ...(opt.headers||{})
+    }
+  });
+  if(!res.ok){
+    let t=''; try{t=(await res.json()).message}catch(e){}
+    if(res.status===401) throw new Error('Token தவறு அல்லது காலாவதி (401). ⚙-இல் token-ஐ சரிபார்க்கவும்.');
+    throw new Error('GitHub பிழை '+res.status+(t?': '+t:''));
+  }
+  return res.status===204? null : res.json();
+}
+
+function toggleSettings(){
+  const box=document.getElementById('settingsBox');
+  box.classList.toggle('hidden');
+  if(!box.classList.contains('hidden')) renderSettings();
+}
+function renderSettings(){
+  const c = cfg() || {repo:DEFAULT_REPO, token:''};
+  document.getElementById('settingsBox').innerHTML = `
+    <div class="mut" style="margin-bottom:8px">repo (owner/name)</div>
+    <input id="s_repo" type="text" value="${c.repo||DEFAULT_REPO}">
+    <div class="mut" style="margin:10px 0 8px">GitHub token (lantern-worker, Issues+Contents R/W)</div>
+    <input id="s_token" type="password" value="${c.token||''}" placeholder="github_pat_...">
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-accent" onclick="saveSettings()">சேமி</button>
+      <button class="btn" onclick="document.getElementById('s_token').value='';saveSettings()">Token நீக்கு</button>
+    </div>`;
+}
+function saveSettings(){
+  saveCfg({repo: document.getElementById('s_repo').value.trim()||DEFAULT_REPO, token: document.getElementById('s_token').value.trim()});
+  document.getElementById('settingsBox').classList.add('hidden');
+  load();
+}
+
+function renderNewIdea(){
+  document.getElementById('newIdeaBox').innerHTML = `
+    <div class="top" style="margin-bottom:6px"><b>+ புதிய யோசனை</b></div>
+    <textarea id="idea_body" placeholder="உதா: PACK mix  —  அல்லது உங்கள் கதை யோசனையை தமிழில் எழுதவும்"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" onclick="setIdea('PACK mix')">PACK mix</button>
+      <button class="btn" onclick="setIdea('PACK earth')">PACK earth</button>
+      <button class="btn" onclick="setIdea('PACK motivation')">PACK motivation</button>
+    </div>
+    <button class="btn btn-accent" style="margin-top:10px;width:100%" onclick="sendIdea()">அனுப்பு</button>
+    <div id="idea_status" class="mut" style="margin-top:6px"></div>`;
+}
+function setIdea(t){ document.getElementById('idea_body').value = t }
+async function sendIdea(){
+  const body = document.getElementById('idea_body').value.trim();
+  if(!body) return;
+  const st=document.getElementById('idea_status'); st.innerHTML='<span class="spin"></span>அனுப்புகிறது...';
+  try{
+    const c=cfg();
+    await gh(`/repos/${c.repo}/issues`, {method:'POST', body: JSON.stringify({title:'Lantern — '+new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}), body})});
+    document.getElementById('idea_body').value='';
+    st.textContent='✓ அனுப்பப்பட்டது. Worker சில நிமிடங்களில் பதிலளிக்கும்.';
+    load();
+  }catch(e){ st.textContent='⚠ '+e.message }
+}
+
+function who(c){ return (c.user && (c.user.type==='Bot' || /\[bot\]$/.test(c.user.login))) ? 'Worker' : 'நீங்கள்'; }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;') }
+
+function jobCard(issue, comments){
+  const el = document.createElement('div');
+  el.className='card';
+  const items = comments.map(c=>({who:who(c), body:c.body, at:c.created_at}));
+  items.unshift({who:who({user:issue.user}), body: issue.body||'', at: issue.created_at});
+  const lastBot = [...comments].reverse().find(c=>who(c)==='Worker');
+  const approveMatches = lastBot ? [...lastBot.body.matchAll(/\*\*(\d+)\.\*\*\s*([^\n]+)/g)] : [];
+
+  el.innerHTML = `
+    <div class="top">
+      <div><b>${esc(issue.title)}</b> <span class="pill">#${issue.number}</span></div>
+      <a href="${issue.html_url}" target="_blank" style="font-size:12px">GitHub↗</a>
+    </div>
+    <div class="timeline">
+      ${items.map(i=>`<div class="msg ${i.who==='Worker'?'bot':'me'}"><div class="who">${i.who} · ${new Date(i.at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div>${esc(i.body)}</div>`).join('')}
+    </div>
+    ${approveMatches.length? `
+    <div class="mut" style="margin-bottom:6px">விரும்பியவற்றை தேர்ந்தெடுக்கவும்:</div>
+    <div class="approveList">
+      ${approveMatches.map(m=>`<label class="check"><input type="checkbox" value="${m[1]}" checked> ${esc(m[2])}</label>`).join('')}
+    </div>
+    <div class="row" style="margin:8px 0">
+      <button class="btn btn-ok" onclick="approveSelected(${issue.number}, this)">✅ Approve</button>
+      <button class="btn btn-bad" onclick="sendQuick(${issue.number},'/reject', this)">❌ Reject</button>
+    </div>` : ''}
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn" onclick="sendQuick(${issue.number},'/ok', this)">/ok</button>
+      <button class="btn" onclick="sendQuick(${issue.number},'/status', this)">/status</button>
+      <button class="btn" onclick="sendQuick(${issue.number},'/stop', this)">/stop</button>
+    </div>
+    <textarea id="reply_${issue.number}" placeholder="மாற்றம் / கருத்து / fix வேண்டுமெனில் இங்கே எழுதவும்"></textarea>
+    <button class="btn btn-accent" style="margin-top:8px;width:100%" onclick="sendReply(${issue.number}, this)">அனுப்பு</button>
+    <div class="mut" id="status_${issue.number}" style="margin-top:6px"></div>
+  `;
+  return el;
+}
+
+async function approveSelected(num, btn){
+  const card = btn.closest('.card');
+  const sel = [...card.querySelectorAll('.approveList input:checked')].map(i=>i.value);
+  if(!sel.length){ alert('ஒன்றையாவது தேர்ந்தெடுக்கவும்'); return }
+  await postComment(num, '/approve '+sel.join(' '), card);
+}
+async function sendQuick(num, text, btn){
+  await postComment(num, text, btn.closest('.card'));
+}
+async function sendReply(num, btn){
+  const card = btn.closest('.card');
+  const ta = document.getElementById('reply_'+num);
+  const text = ta.value.trim();
+  if(!text) return;
+  await postComment(num, text, card);
+  ta.value='';
+}
+
+async function postComment(num, body, card){
+  const st = card.querySelector('[id^="status_"]');
+  if(st){ st.innerHTML='<span class="spin"></span>அனுப்புகிறது...' }
+  try{
+    const c = cfg();
+    await gh(`/repos/${c.repo}/issues/${num}/comments`, {method:'POST', body: JSON.stringify({body})});
+    if(st) st.textContent='✓ அனுப்பப்பட்டது. Worker பதிலுக்காக காத்திருக்கிறது...';
+    pollReply(num, st);
+  }catch(e){ if(st) st.textContent='⚠ '+e.message }
+}
+
+async function pollReply(num, st){
+  const c = cfg();
+  const since = new Date().toISOString();
+  for(let i=0;i<60;i++){
+    await new Promise(r=>setTimeout(r,10000));
+    try{
+      const comments = await gh(`/repos/${c.repo}/issues/${num}/comments?since=${since}`);
+      const bot = comments.find(cm=>who(cm)==='Worker');
+      if(bot){ if(st) st.textContent='✓ Worker பதில் வந்தது — கீழே scroll செய்யவும்'; load(); return }
+    }catch(e){ return }
+  }
+}
+
+async function load(){
+  renderNewIdea();
+  const list = document.getElementById('list');
+  list.innerHTML = '<div class="mut">ஏற்றுகிறது...</div>';
+  if(!cfg() || !cfg().token){
+    list.innerHTML = '<div class="card mut">⚙ பட்டனை அழுத்தி repo + token அமைக்கவும்.</div>';
+    return;
+  }
+  try{
+    const c = cfg();
+    const issues = await gh(`/repos/${c.repo}/issues?state=open&sort=created&direction=desc&per_page=20`);
+    const real = issues.filter(i=>!i.pull_request);
+    if(!real.length){ list.innerHTML='<div class="card mut">நடப்பில் இருக்கும் வேலை இல்லை 🎉</div>'; return }
+    list.innerHTML='';
+    for(const issue of real){
+      const comments = await gh(`/repos/${c.repo}/issues/${issue.number}/comments?per_page=100`);
+      list.appendChild(jobCard(issue, comments));
+    }
+  }catch(e){
+    list.innerHTML = `<div class="card" style="color:var(--bad)">⚠ ${e.message}</div>`;
+  }
+}
+
+load();
+</script>
+</body>
+</html>
