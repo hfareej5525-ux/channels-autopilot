@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1720">
+<title>Approve · Channels</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Approve%22%2C%22short_name%22%3A%22Approve%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f1720%22%2C%22theme_color%22%3A%22%230f1720%22%7D">
+<style>
+:root{--bg:#0f1720;--card:#17222e;--line:#263445;--txt:#e8eef4;--mut:#93a4b5;--ok:#22c55e;--no:#ef4444;--acc:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Noto Sans Tamil",sans-serif;padding:env(safe-area-inset-top) 0 40px}
+header{position:sticky;top:0;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:2}
+header h1{font-size:20px;margin:0;flex:1}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;cursor:pointer}
+.icon{background:var(--card);color:var(--txt);padding:10px 12px}
+main{padding:12px 14px;max-width:640px;margin:0 auto}
+.batch{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 16px;overflow:hidden}
+.bh{padding:12px 14px;border-bottom:1px solid var(--line)}
+.bh b{font-size:17px}.bh .mut{font-size:13px}
+.item{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.item input{width:24px;height:24px;flex:none;accent-color:var(--ok)}
+.item .t{flex:1;min-width:0}.item .t div{overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#22324a;color:var(--acc);margin-right:6px}
+.play{background:#2b3a4d;color:var(--txt);padding:9px 12px;text-decoration:none;border-radius:10px;flex:none}
+.acts{display:flex;gap:10px;padding:12px 14px}
+.yes{background:var(--ok);color:#03210f;font-weight:700;flex:2}
+.nope{background:transparent;color:var(--no);border:1px solid var(--no);flex:1}
+.mut{color:var(--mut)}
+.res{padding:10px 14px;font-size:14px;white-space:pre-wrap;background:#122019;border-top:1px solid var(--line)}
+.res.bad{background:#2a1515}
+.empty{text-align:center;padding:50px 10px}
+.set{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.set input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b121a;color:var(--txt);font:inherit;margin:6px 0 12px}
+.set ol{padding-left:20px;margin:6px 0 12px;font-size:14px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--mut);border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header><h1>✅ Approve</h1><button class="icon" id="reload" title="Refresh">⟳</button><button class="icon" id="gear" title="Settings">⚙</button></header>
+<main id="main"></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[n,f]of Object.entries(v))e.addEventListener(n,f);else if(x==='class')e.className=v;else e.setAttribute(x,v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
+const DEF_REPOS='hfareej5525-ux/channels-autopilot';
+const cfg=()=>{try{return JSON.parse(localStorage.getItem('approve_cfg')||'{}')}catch(e){return{}}};
+const saveCfg=c=>localStorage.setItem('approve_cfg',JSON.stringify(c));
+
+async function gh(path,opt={}){
+  const c=cfg();
+  const r=await fetch('https://api.github.com'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}}));
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status===401?'Token தவறு / காலாவதி — ⚙ இல் மாற்றுங்கள்':'GitHub '+r.status+(j.message?' — '+j.message:''))}
+  return r.status===204?{}:r.json();
+}
+
+function settings(){
+  const c=cfg(),m=$('#main');m.textContent='';
+  const repos=el('input',{value:c.repos||DEF_REPOS,placeholder:'owner/repo, owner/repo2'});
+  const tok=el('input',{type:'password',placeholder:'github_pat_…',autocomplete:'off'});
+  m.append(el('div',{class:'set'},
+    el('b',{},'அமைப்பு (ஒருமுறை மட்டும்)'),
+    el('ol',{},
+      el('li',{},'github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token'),
+      el('li',{},'Repository access: Only select repositories → channels-autopilot (Lantern repo-வையும் பின்னர் சேர்க்கலாம்)'),
+      el('li',{},'Permissions → Issues: Read and write → Generate → copy')),
+    el('div',{class:'mut'},'Repos (comma):'),repos,
+    el('div',{class:'mut'},'Token '+(c.token?'(சேமிக்கப்பட்டுள்ளது — மாற்ற மட்டும் நிரப்புங்கள்)':'')+':'),tok,
+    el('button',{class:'yes',on:{click:()=>{const n=Object.assign({},c,{repos:repos.value.trim()||DEF_REPOS});if(tok.value.trim())n.token=tok.value.trim();if(!n.token){alert('Token தேவை');return}saveCfg(n);load()}}},'சேமி'),
+    ' ',c.token?el('button',{class:'icon',on:{click:()=>{if(confirm('இந்த phone-இலிருந்து token-ஐ நீக்கவா?')){saveCfg({repos:c.repos});settings()}}}},'Token நீக்கு'):null,
+    el('p',{class:'mut',style:'font-size:13px'},'Token இந்த phone-இல் மட்டும் சேமிக்கப்படும். யாருக்கும் அனுப்ப வேண்டாம்.')));
+}
+
+function parseItems(body){
+  const out=[];const re=/\*\*(\d+)\.\*\*\s*(.*?)\s*\n?▶\s*(\S+)/g;let m;
+  while((m=re.exec(body))){const info=m[2].replace(/\s+$/,'');const parts=info.split('·').map(s=>s.trim());
+    out.push({n:+m[1],channel:parts[0]||'',format:parts[1]||'',title:(parts.slice(2).join(' · ')||info).replace(/\*\*/g,''),link:/^https?:/.test(m[3])?m[3]:null})}
+  return out;
+}
+
+async function load(){
+  const c=cfg();if(!c.token){settings();return}
+  const m=$('#main');m.textContent='';m.append(el('p',{class:'mut'},el('span',{class:'spin'}),' ஏற்றுகிறது…'));
+  const repos=(c.repos||DEF_REPOS).split(',').map(s=>s.trim()).filter(Boolean);
+  let issues=[];
+  try{
+    for(const r of repos){const L=await gh(`/repos/${r}/issues?state=open&per_page=30`);for(const i of L)if(!i.pull_request)issues.push(Object.assign(i,{repo:r}))}
+  }catch(e){m.textContent='';m.append(el('p',{class:'res bad'},'⚠ '+e.message));return}
+  m.textContent='';
+  const wanted=issues.filter(i=>/approve\?|Video-க்கள் தயார்|tayaar|✅ \*\*Video/i.test(i.title+' '+(i.body||''))||i.labels.some(l=>l.name==='autopilot'));
+  if(!wanted.length){m.append(el('div',{class:'empty'},el('div',{style:'font-size:48px'},'🎉'),el('p',{},'காத்திருக்கும் video-க்கள் இல்லை.'),el('p',{class:'mut'},'புதியவை வந்தால் GitHub அறிவிப்பு வரும்.')));return}
+  for(const i of wanted)m.append(await batchCard(i));
+}
+
+async function batchCard(i){
+  let body=i.body||'',last=null,items=parseItems(body);
+  let comments=[];try{comments=await gh(`/repos/${i.repo}/issues/${i.number}/comments?per_page=100`)}catch(e){}
+  // the Lantern worker posts its video list as a comment
+  for(const c of comments){const it=parseItems(c.body||'');if(it.length&&/Video|தயார்/.test(c.body))items=it}
+  const bot=comments.filter(c=>c.user&&/\[bot\]$|github-actions/.test(c.user.login));last=bot[bot.length-1];
+  const answered=last&&/✅ \d+\.|🗑 \d+\.|schedule ஆனது/.test(last.body);
+  const box=el('div',{class:'batch'});
+  box.append(el('div',{class:'bh'},el('b',{},i.title.replace(/^📦\s*/,'')),el('div',{class:'mut'},`${i.repo.split('/')[1]} · #${i.number}`)));
+  const checks=[];
+  for(const it of items){
+    const cb=el('input',{type:'checkbox',on:{change:()=>{const k=checks.filter(([,c])=>c.checked).length;yes.textContent=`✅ Approve (${k})`}}});cb.checked=true;checks.push([it.n,cb]);
+    box.append(el('label',{class:'item'},cb,el('div',{class:'t'},el('div',{},el('span',{class:'tag'},it.format||'video'),it.channel),el('div',{},el('b',{},it.title))),
+      it.link?el('a',{class:'play',href:it.link,target:'_blank',rel:'noopener'},'▶'):null));
+  }
+  const res=el('div',{class:'res',style:answered?'':'display:none'},answered?clean(last.body):'');
+  const send=async(text,label)=>{
+    yes.disabled=no.disabled=true;res.style.display='';res.className='res';res.textContent='';res.append(el('span',{class:'spin'}),' '+label+' அனுப்பப்படுகிறது…');
+    try{
+      const before=new Date().toISOString();
+      await gh(`/repos/${i.repo}/issues/${i.number}/comments`,{method:'POST',body:JSON.stringify({body:text})});
+      res.textContent='';res.append(el('span',{class:'spin'}),' அனுப்பப்பட்டது ✓ — YouTube/Facebook வேலை நடக்கிறது (2–10 நிமிடம்)…');
+      for(let k=0;k<90;k++){await new Promise(r=>setTimeout(r,10000));
+        const cs=await gh(`/repos/${i.repo}/issues/${i.number}/comments?since=${before}&per_page=50`);
+        const b=cs.filter(c=>c.user&&/\[bot\]$|github-actions/.test(c.user.login)&&/✅|🗑|⚠/.test(c.body)).pop();
+        if(b){res.textContent=clean(b.body);if(/⚠/.test(b.body)){res.className='res bad';yes.disabled=no.disabled=false}return}}
+      res.textContent='இன்னும் பதில் இல்லை — சிறிது நேரம் கழித்து ⟳ அழுத்துங்கள்.';
+    }catch(e){res.className='res bad';res.textContent='⚠ '+e.message;yes.disabled=no.disabled=false}
+  };
+  const yes=el('button',{class:'yes',on:{click:()=>{const sel=checks.filter(([,c])=>c.checked).map(([n])=>n);
+    if(!sel.length){alert('ஒன்றையாவது தேர்வு செய்யுங்கள், அல்லது ❌ அழுத்துங்கள்');return}
+    const all=sel.length===checks.length||!checks.length;
+    if(!all&&!confirm(`${sel.join(', ')} மட்டும் schedule; மற்றவை நீக்கப்படும். சரியா?`))return;
+    send(all?'/approve':'/approve '+sel.join(' '),'Approve')}}},items.length?`✅ Approve (${items.length})`:'✅ Approve');
+  const no=el('button',{class:'nope',on:{click:()=>{if(confirm('எல்லா video-க்களையும் நீக்கவா? (மீட்க முடியாது)'))send('/reject','Reject')}}},'❌ Reject');
+  if(answered){yes.textContent='✅ மீண்டும் (மீதி மட்டும்)';}
+  if(answered&&!/⚠/.test(last.body)){box.append(res,el('div',{class:'acts'},el('button',{class:'icon',on:{click:async()=>{try{await gh(`/repos/${i.repo}/issues/${i.number}`,{method:'PATCH',body:JSON.stringify({state:'closed'})});box.remove()}catch(e){alert(e.message)}}}},'✓ முடிந்தது — மூடு')));return box}
+  box.append(el('div',{class:'acts'},yes,no),res);
+  return box;
+}
+const clean=t=>String(t||'').split('\n').filter(l=>!/^playlist:|^comment \(/.test(l)).join('\n').replace(/\*\*/g,'').trim();
+
+$('#gear').onclick=settings;$('#reload').onclick=load;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg().token&&!document.querySelector('.spin'))load()});
+load();
+</script>
+</body>
+</html>
