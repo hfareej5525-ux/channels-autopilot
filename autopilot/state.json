@@ -143,6 +143,78 @@
    "k": "youenteradarkroomwithasinglematchthereisanoillampacandleandawoodstovewhatdoyoulightfirst|thematch",
    "a": "thematch",
    "t": "You enter a dark room with a single match. There is an oil lamp, a candle, and a wood stove. What do you light first? → The match"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "51015_|20",
+   "a": "",
+   "t": "5 10 15 _ → 20"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "findthedifferentone|🙃|🙂|🙃",
+   "a": "",
+   "t": "[spot] 🙂 🙃 Find the different one! → 🙃"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "miaisolderthanleoandleoisolderthanjaxwhoistheyoungest|jax",
+   "a": "jax",
+   "t": "Mia is older than Leo, and Leo is older than Jax. Who is the youngest? → Jax"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "102030_|40",
+   "a": "",
+   "t": "10 20 30 _ → 40"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "followthesweetstrawberry|b|🍓|abc",
+   "a": "",
+   "t": "[shell] 🍓 A/B/C Follow the sweet strawberry! → B"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "whatgoesupanddownbutnevermoves|aladder",
+   "a": "aladder",
+   "t": "What goes up and down but never moves? → A ladder"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "258_|11",
+   "a": "",
+   "t": "2 5 8 _ → 11"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "whichpathreachesthecheese|🐭|🧀|🐭🐱🐶",
+   "a": "",
+   "t": "[path] 🧀 🐭/🐱/🐶 Which path reaches the cheese? → 🐭"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "whichoneisdifferent|🦅",
+   "a": "",
+   "t": "Which one is different? → 🦅"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "rememberthesewhichonedisappears|🌍|🧠|🚀🛸🌍🛰️☄️🔭",
+   "a": "",
+   "t": "[memory] 🧠 🚀/🛸/🌍/🛰️/☄️/🔭 Remember these! Which one disappears? → 🌍"
+  },
+  {
+   "b": "B20261218-2",
+   "k": "wouldyouratherexploredeepcavesortallmountains||🤔|🕳️deepcaves🏔️tallmountains",
+   "a": "",
+   "t": "[choose] 🤔 🕳️ Deep caves/🏔️ Tall mountains Would you rather explore deep caves or tall mountains? → "
+  },
+  {
+   "b": "B20261218-2",
+   "k": "fourbirdssitonafencetwoflyawayhowmanybirdsareleftonthefence|two",
+   "a": "two",
+   "t": "Four birds sit on a fence. Two fly away. How many birds are left on the fence? → Two"
   }
  ],
  "pa_mix": {
@@ -151,7 +223,7 @@
   "topic": 0,
   "v": 2
  },
- "pa_last": "2026-12-18",
+ "pa_last": "2026-12-19",
  "wi_done": [
   "What if Earth and Mars swapped orbits?",
   "What if the Gulf Stream stopped?"
