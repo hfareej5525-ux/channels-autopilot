@@ -215,6 +215,78 @@
    "k": "fourbirdssitonafencetwoflyawayhowmanybirdsareleftonthefence|two",
    "a": "two",
    "t": "Four birds sit on a fence. Two fly away. How many birds are left on the fence? → Two"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "102040_|80",
+   "a": "",
+   "t": "10 20 40 _ → 80"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "whichoneisdifferent🌲🌳🌵🌷|🌷",
+   "a": "",
+   "t": "Which one is different? 🌲 🌳 🌵 🌷 → 🌷"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "danisheavierthanroyroyisheavierthantimwhoisthelightest|tim",
+   "a": "tim",
+   "t": "Dan is heavier than Roy. Roy is heavier than Tim. Who is the lightest? → Tim"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "followtheglowinggem|a|💎|abc",
+   "a": "",
+   "t": "[shell] 💎 A/B/C Follow the glowing gem! → A"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "findthedifferentone|🦑|🐙|🦑",
+   "a": "",
+   "t": "[spot] 🐙 🦑 Find the different one! → 🦑"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "wouldyouratherbreatheunderwaterortalktoanimals||🤔|🌊breatheunderwater🦊talktoanimals",
+   "a": "",
+   "t": "[choose] 🤔 🌊 Breathe underwater/🦊 Talk to animals Would you rather breathe underwater or talk to animals? → "
+  },
+  {
+   "b": "B20261219-2",
+   "k": "whathasoneeyebutcannotsee|aneedle",
+   "a": "aneedle",
+   "t": "What has one eye, but cannot see? → A needle"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "whichpathreachesthegoldentrophy|🐯|🏆|🦁🐯🐻",
+   "a": "",
+   "t": "[path] 🏆 🦁/🐯/🐻 Which path reaches the golden trophy? → 🐯"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "6+4×2=|14",
+   "a": "",
+   "t": "6 + 4 × 2 = ? → 14"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "rememberthesewhichonedisappears|🔑|🧠|🎸🎨📷📚🔑💡",
+   "a": "",
+   "t": "[memory] 🧠 🎸/🎨/📷/📚/🔑/💡 Remember these! Which one disappears? → 🔑"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "whichoneisdifferent⌚📱🧭⏳|🧭",
+   "a": "",
+   "t": "Which one is different? ⌚ 📱 🧭 ⏳ → 🧭"
+  },
+  {
+   "b": "B20261219-2",
+   "k": "whatisfullofholesbutstillholdswater|asponge",
+   "a": "asponge",
+   "t": "What is full of holes but still holds water? → A sponge"
   }
  ],
  "pa_mix": {
@@ -223,7 +295,7 @@
   "topic": 0,
   "v": 2
  },
- "pa_last": "2026-12-19",
+ "pa_last": "2026-12-20",
  "wi_done": [
   "What if Earth and Mars swapped orbits?",
   "What if the Gulf Stream stopped?"
