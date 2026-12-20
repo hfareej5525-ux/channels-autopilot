@@ -287,6 +287,60 @@
    "k": "whatisfullofholesbutstillholdswater|asponge",
    "a": "asponge",
    "t": "What is full of holes but still holds water? → A sponge"
+  },
+  {
+   "b": "B20261220-2",
+   "k": "139_|27",
+   "a": "",
+   "t": "1 3 9 _ → 27"
+  },
+  {
+   "b": "B20261220-2",
+   "k": "whichoneisdifferent🦅🐧🦉🦆|🐧",
+   "a": "",
+   "t": "Which one is different? 🦅 🐧 🦉 🦆 → 🐧"
+  },
+  {
+   "b": "B20261220-2",
+   "k": "emmahasmorecoinsthanleoleohasmorecoinsthannoahwhohasthefewestcoins|noah",
+   "a": "noah",
+   "t": "Emma has more coins than Leo. Leo has more coins than Noah. Who has the fewest coins? → Noah"
+  },
+  {
+   "b": "B20261220-2",
+   "k": "followthesoccerball|b|⚽|abc",
+   "a": "",
+   "t": "[shell] ⚽ A/B/C Follow the soccer ball! → B"
+  },
+  {
+   "b": "B20261220-2",
+   "k": "findthedifferentone|🐺|🦊|🐺",
+   "a": "",
+   "t": "[spot] 🦊 🐺 Find the different one! → 🐺"
+  },
+  {
+   "b": "B20261220-2",
+   "k": "☕hotchocolate/🍦coldicecream||🤔|hotchocolatecoldicecream",
+   "a": "",
+   "t": "[choose] 🤔 Hot chocolate/Cold ice cream ☕ Hot chocolate / 🍦 Cold ice cream → "
+  },
+  {
+   "b": "B20261220-2",
+   "k": "whichpathreachesthehiddengift|🐱|🎁|🐭🐱🐶",
+   "a": "",
+   "t": "[path] 🎁 🐭/🐱/🐶 Which path reaches the hidden gift? → 🐱"
+  },
+  {
+   "b": "B20261220-2",
+   "k": "rememberthesewhichonedisappears|☄️|🧠|🚀🛸☄️🔭🛰️",
+   "a": "",
+   "t": "[memory] 🧠 🚀/🛸/☄️/🔭/🛰️ Remember these! Which one disappears? → ☄️"
+  },
+  {
+   "b": "B20261220-2",
+   "k": "whatgetswetterthemoreitdries|atowel",
+   "a": "atowel",
+   "t": "What gets wetter the more it dries? → A towel"
   }
  ],
  "pa_mix": {
@@ -295,13 +349,14 @@
   "topic": 0,
   "v": 2
  },
- "pa_last": "2026-12-20",
+ "pa_last": "2026-12-21",
  "wi_done": [
   "What if Earth and Mars swapped orbits?",
-  "What if the Gulf Stream stopped?"
+  "What if the Gulf Stream stopped?",
+  "What if you never blinked for an entire year?"
  ],
- "wi_n": 3,
- "wi_cat": 2,
- "wi_hook": 2,
- "wi_last": "2026-12-16"
+ "wi_n": 4,
+ "wi_cat": 3,
+ "wi_hook": 3,
+ "wi_last": "2026-12-21"
 }
