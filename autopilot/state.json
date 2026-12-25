@@ -341,6 +341,78 @@
    "k": "whatgetswetterthemoreitdries|atowel",
    "a": "atowel",
    "t": "What gets wetter the more it dries? → A towel"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "51020_|40",
+   "a": "",
+   "t": "5 10 20 _ → 40"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "findthedifferentone|🌟|⭐|🌟",
+   "a": "",
+   "t": "[spot] ⭐ 🌟 Find the different one! → 🌟"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "amyisfasterthanbethbethisfasterthancarawhoistheslowest|cara",
+   "a": "cara",
+   "t": "Amy is faster than Beth. Beth is faster than Cara. Who is the slowest? → Cara"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "followtheglowinggem|b|💎|abc",
+   "a": "",
+   "t": "[shell] 💎 A/B/C Follow the glowing gem! → B"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "whichoneisdifferent|🚁",
+   "a": "",
+   "t": "Which one is different? → 🚁"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "whathasaneckbutnohead|abottle",
+   "a": "abottle",
+   "t": "What has a neck but no head? → A bottle"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "whichpathreachesthegoldenprize|🦁|🏆|🦁🐯🐻",
+   "a": "",
+   "t": "[path] 🏆 🦁/🐯/🐻 Which path reaches the golden prize? → 🦁"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "8+4÷2=|10",
+   "a": "",
+   "t": "8 + 4 ÷ 2 = ? → 10"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "rememberthesewhichonedisappears|💡|🧠|🎸🎨📷📚💡",
+   "a": "",
+   "t": "[memory] 🧠 🎸/🎨/📷/📚/💡 Remember these! Which one disappears? → 💡"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "wouldyourathertraveltothepastorthefuture||🤔|⏳past🚀future",
+   "a": "",
+   "t": "[choose] 🤔 ⏳ Past/🚀 Future Would you rather travel to the past or the future? → "
+  },
+  {
+   "b": "B20261225-2",
+   "k": "whatbelongstoyoubuteveryoneelseusesitmorethanyoudo|yourname",
+   "a": "yourname",
+   "t": "What belongs to you, but everyone else uses it more than you do? → Your name"
+  },
+  {
+   "b": "B20261225-2",
+   "k": "whichoneisdifferent|☁️",
+   "a": "",
+   "t": "Which one is different? → ☁️"
   }
  ],
  "pa_mix": {
@@ -349,14 +421,15 @@
   "topic": 0,
   "v": 2
  },
- "pa_last": "2026-12-21",
+ "pa_last": "2026-12-26",
  "wi_done": [
   "What if Earth and Mars swapped orbits?",
   "What if the Gulf Stream stopped?",
-  "What if you never blinked for an entire year?"
+  "What if you never blinked for an entire year?",
+  "What if every mosquito vanished overnight?"
  ],
- "wi_n": 4,
- "wi_cat": 3,
- "wi_hook": 3,
- "wi_last": "2026-12-21"
+ "wi_n": 5,
+ "wi_cat": 4,
+ "wi_hook": 4,
+ "wi_last": "2026-12-26"
 }
