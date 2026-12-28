@@ -1,0 +1,39 @@
+name: 4 Posters (auto-post)
+on:
+  push:
+    branches: [main]
+    paths: ['posters_in/**']
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: posters
+  cancel-in-progress: false
+jobs:
+  posters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anything to do?
+        id: chk
+        run: python3 posters.py check >> "$GITHUB_OUTPUT"
+      - name: Install tools
+        if: steps.chk.outputs.work == '1'
+        run: pip install -q google-auth requests
+      - name: Ingest and post
+        if: steps.chk.outputs.work == '1'
+        env:
+          YT_TOKEN_4_ISLAMIC_PHONE: ${{ secrets.YT_TOKEN_4_ISLAMIC_PHONE }}
+          FB_4_ISLAMIC_PHONE: ${{ secrets.FB_4_ISLAMIC_PHONE }}
+        run: python3 posters.py run
+      - name: Save the queue
+        if: always() && steps.chk.outputs.work == '1'
+        run: |
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          git add -A posters posters_in poster_queue.json
+          git commit -q -m "posters: queue" || exit 0
+          git pull --rebase -q || true
+          git push -q || true
