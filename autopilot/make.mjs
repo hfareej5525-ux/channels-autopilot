@@ -119,25 +119,28 @@ const lastCopy = page => page.evaluate(() => window.__copied[window.__copied.len
 const b64 = buf => buf.toString('base64');
 
 /* ================= Pause & Answer ================= */
+// a different mix of topics every day, so Gemini does not keep repeating questions that are already in the history
+const PA_POOL = ['world geography', 'human body', 'space', 'animals', 'ocean life', 'inventions', 'famous scientists', 'world history', 'food and cooking', 'sports', 'languages and words', 'music', 'plants and nature', 'weather and earth', 'maths puzzles', 'technology', 'famous landmarks', 'everyday science', 'art', 'transport'];
+const PA_TOPICS = PA_POOL.map(t => [Math.random(), t]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]).join(', ');
 async function makePA() {
   const C = CFG.pa, sys = fs.readFileSync(path.join(ROOT, 'skill/pa/01_INSTRUCTIONS.md'), 'utf8');
   const tmp = path.join(OUT, '_pa'); fs.mkdirSync(tmp, { recursive: true });
   const { browser, page, saves } = await openStudio('pa.html', tmp);
   try {
     await page.waitForFunction(() => typeof doParse === 'function' && typeof ST === 'object');
-    const batch = await page.evaluate(async ({ s, C }) => {
+    const batch = await page.evaluate(async ({ s, C, T }) => {
       if (s.pa_hist) await kset('hist', s.pa_hist);
       if (s.pa_mix) await kset('mixOff', s.pa_mix);
       ST.cfg = Object.assign({}, ST.cfg, { name: 'Pause & Answer', yt: C.youtube_url || '', fb: C.facebook_url || '' }); await kset('cfg', ST.cfg);
       const id = await newBatch(); await loadHist();
-      $('#gN').value = C.videos_per_day; $('#gAud').value = C.audience; $('#gLong').checked = false; $('#gTopics').value = '';
+      $('#gN').value = C.videos_per_day; $('#gAud').value = C.audience; $('#gLong').checked = false; $('#gTopics').value = T;
       await $('#gCmd').onclick(); return id;
-    }, { s: state, C });
+    }, { s: state, C, T: PA_TOPICS });
     const cmd = await lastCopy(page);
     log('P&A batch', batch, '— asking Gemini…');
     const turns = [cmd];
     let script = '', errs = ['not tried'];
-    for (let attempt = 0; attempt < 3 && errs.length; attempt++) {
+    for (let attempt = 0; attempt < 5 && errs.length; attempt++) {
       const ans = await gemText(sys, turns); turns.push(ans); script = codeBlock(ans);
       errs = await page.evaluate(async t => { $('#src').value = t; await doParse(true); return ST.errs.slice(); }, script);
       if (errs.length) {

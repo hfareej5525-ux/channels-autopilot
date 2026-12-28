@@ -40,7 +40,7 @@ jobs:
           FB_4_ISLAMIC_PHONE: ${{ secrets.FB_4_ISLAMIC_PHONE }}
           FB_3_EDUCATION: ${{ secrets.FB_3_EDUCATION }}
           FB_2_WHAT_IF: ${{ secrets.FB_2_WHAT_IF }}
-        run: python autopilot/publish.py inbox ../box/inbox > ../result.md
+        run: python publish.py inbox ../box/inbox > ../result.md
       - name: Save, clean the inbox, tell the phone
         if: always() && env.HAS_INBOX == '1'
         env:
@@ -48,7 +48,7 @@ jobs:
         run: |
           cd main
           git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
-          git add autopilot/slots.json; git commit -m "inbox: schedule" || true
+          git add slots.json; git commit -m "inbox: schedule" || true
           git pull --rebase || true; git push || true
           cd ../box
           git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
