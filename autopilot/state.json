@@ -413,6 +413,78 @@
    "k": "whichoneisdifferent|☁️",
    "a": "",
    "t": "Which one is different? → ☁️"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "findthedifferentone|🦞|🦀|🦞",
+   "a": "",
+   "t": "[spot] 🦀 🦞 Find the different one! → 🦞"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "101316_|19",
+   "a": "",
+   "t": "10 13 16 _ → 19"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "threefishswiminalineonefishisaheadoftwofishonefishisbehindtwofishwhereisthemiddlefish|inthemiddle",
+   "a": "inthemiddle",
+   "t": "Three fish swim in a line. One fish is ahead of two fish. One fish is behind two fish. Where is the middle fish? → In the middle"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "whatcantravelallaroundtheworldwhilestayingintheexactsamecorner|astamp",
+   "a": "astamp",
+   "t": "What can travel all around the world while staying in the exact same corner? → A stamp"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "rememberthesewhichonedisappears|⚡|🧠|☀️☁️⚡🌈❄️🌪️",
+   "a": "",
+   "t": "[memory] 🧠 ☀️/☁️/⚡/🌈/❄️/🌪️ Remember these! Which one disappears? → ⚡"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "wouldyourathercontroltheweatherorstoptime||🤔|☀️controlweather⏱️stoptime",
+   "a": "",
+   "t": "[choose] 🤔 ☀️ Control weather/⏱️ Stop time Would you rather control the weather or stop time? → "
+  },
+  {
+   "b": "B20261228-2",
+   "k": "whichpathreachesthesciencetrophy|🔭|🏆|🔬🔭⚗️",
+   "a": "",
+   "t": "[path] 🏆 🔬/🔭/⚗️ Which path reaches the science trophy? → 🔭"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "ihavenovoicebuticantellyouallthesecretsoftheuniversewhatami|abook",
+   "a": "abook",
+   "t": "I have no voice, but I can tell you all the secrets of the universe. What am I? → A book"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "whichoneisdifferent|📐",
+   "a": "",
+   "t": "Which one is different? → 📐"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "followtheglowingcrystal|c|💎|abc",
+   "a": "",
+   "t": "[shell] 💎 A/B/C Follow the glowing crystal! → C"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "zyx_|w",
+   "a": "",
+   "t": "Z Y X _ → W"
+  },
+  {
+   "b": "B20261228-2",
+   "k": "alaptopatabletandaphoneareonadeskthephoneistotherightofthetabletthelaptopistotheleftofthetabletwhichdeviceisinthemiddle|tablet",
+   "a": "tablet",
+   "t": "A laptop, a tablet, and a phone are on a desk. The phone is to the right of the tablet. The laptop is to the left of the tablet. Which device is in the middle? → Tablet"
   }
  ],
  "pa_mix": {
@@ -421,7 +493,7 @@
   "topic": 0,
   "v": 2
  },
- "pa_last": "2026-12-26",
+ "pa_last": "2026-12-29",
  "wi_done": [
   "What if Earth and Mars swapped orbits?",
   "What if the Gulf Stream stopped?",
