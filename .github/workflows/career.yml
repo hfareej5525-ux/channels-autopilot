@@ -18,14 +18,23 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Is the page connected?
+        id: fb
+        env:
+          HAVE: ${{ secrets.FB_5_CAREER_GUIDER != '' }}
+        run: |
+          if [ "$HAVE" = true ] || [ "$GITHUB_REF_NAME" != main ] || [ -n "${{ inputs.ids && 'x' }}" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "::notice::FB_5_CAREER_GUIDER is not set yet, nothing is made"; fi
       - uses: actions/setup-node@v4
+        if: steps.fb.outputs.go == '1'
         with: { node-version: 22 }
       - name: Install tools
+        if: steps.fb.outputs.go == '1'
         run: |
           npm install --no-audit --no-fund
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -q requests
       - name: Voice and video
+        if: steps.fb.outputs.go == '1'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IDS: ${{ inputs.ids }}
@@ -41,7 +50,7 @@ jobs:
           git add -A; git commit -q -m "newest Career Guider videos"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" career-videos
       - name: Schedule on Facebook
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.fb.outputs.go == '1'
         env:
           FB_5_CAREER_GUIDER: ${{ secrets.FB_5_CAREER_GUIDER }}
         run: python career/post.py
