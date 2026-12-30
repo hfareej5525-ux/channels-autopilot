@@ -44,7 +44,7 @@ let g=R(-300,-290,600,600,44,'#fff')+R(-300,-290,600,160,44,C.red)+R(-300,-190,6
 const n=s.note?para(540,1230,s.note,900,54,2,{f:C.y,o:O(t,1.6,2.1)}).svg:'';return p.svg+G(540,850,a,g)+n},
 end(t,d,s){const f=B(t,.2,.8),q=B(t,.9,1.5),h=B(t,2,2.6);
 return T(540,400,58,'இன்னும் பல வாய்ப்புகள்',{o:O(t,.1,.5)})+T(540,475,58,'நம்ம website ல',{o:O(t,.1,.5)})+G(540,750,q,R(-215,-215,430,430,30,'#fff')+`<image href="qr.svg" x="-195" y="-195" width="390" height="390"/>`)
-+T(540,1040,48,'careerguider.pages.dev',{f:C.y,o:O(t,1.1,1.6)})+G(540,1160,f*(1+.03*Math.sin(t*5)),R(-190,-60,380,120,60,C.y)+T(0,18,56,'Follow',{f:C.ink}))+G(540,1330,h,R(-430,-75,860,150,40,C.green)+para(0,-34,'தேவையானவங்களுக்கு share பண்ணுங்க',760,46,1,{f:'#06281a'}).svg)}
++T(540,1040,48,'careerguider.pages.dev',{f:C.y,o:O(t,1.1,1.6)})+G(540,1160,f*(1+.03*Math.sin(t*5)),R(-190,-60,380,120,60,C.y)+T(0,18,56,'Follow',{f:C.ink}))+G(540,1330,h,R(-430,-75,860,150,40,C.green)+para(0,-28,'தேவையானவங்களுக்கு share பண்ணுங்க',760,46,1,{f:'#06281a'}).svg)}
 };
 window.total=()=>D.reduce((a,b)=>a+b,0);
 window.draw=T0=>{let s0=0,i=0;for(;i<D.length-1;i++){if(T0<s0+D[i])break;s0+=D[i]}
