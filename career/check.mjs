@@ -8,7 +8,9 @@ const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 
 const T = ['ஜனவரி', 'பெப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஓகஸ்ட்', 'செப்டம்பர்', 'ஒக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
 /** Sites that copy notices. They may lead to a notice but are never its source. */
 const COPIES = /(^|\.)(gazette\.lk|plusinfo\.lk|gkiqmaster\.com|tamilguru\.lk|guruwaraya\.lk|ceylonvacancy\.com|governmentjobs\.lk|itpro\.lk|topjobs\.lk|facebook\.com|wa\.me|t\.me|youtube\.com|blogspot\.com)$/i;
-export function problems(q, now = Date.now(), log = readLog()) { return q.entries ? roundup(q, now, log) : single(q, now, log); }
+export const TOPICS = ['plane', 'medical', 'computer', 'train', 'law', 'farm', 'book', 'bank', 'globe', 'gear', 'camera', 'bag', 'cap', 'star'];
+const dress = q => [...(q.topic && !TOPICS.includes(q.topic) ? ['topic: one of ' + TOPICS.join(', ')] : []), ...(q.photo && !/^File:.+\.(jpe?g|png)$/i.test(q.photo) ? ['photo: a Wikimedia Commons name, "File:....jpg"'] : [])];
+export function problems(q, now = Date.now(), log = readLog()) { return [...dress(q), ...(q.entries ? roundup(q, now, log) : single(q, now, log))]; }
 /** Several notices in one video: every one of them has its own official source, words and closing date. "closing" of the item is the earliest of them. */
 function roundup(q, now, log) {
   const e = [], need = (ok, m) => { if (!ok) e.push(m); }, L = q.entries, a = q.article || '', sc = q.scenes || [];

@@ -30,9 +30,10 @@ jobs:
       - name: Install tools
         if: steps.fb.outputs.go == '1'
         run: |
-          npm install --no-audit --no-fund
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q requests
+          again() { for i in 1 2 3; do timeout 240 "$@" && return 0; echo "again: $*"; sleep 10; done; return 1; }
+          again npm install --no-audit --no-fund
+          command -v ffmpeg || { again sudo apt-get update -qq; again sudo apt-get install -y -qq ffmpeg; }
+          again pip install -q requests
       - name: Voice and video
         if: steps.fb.outputs.go == '1'
         env:

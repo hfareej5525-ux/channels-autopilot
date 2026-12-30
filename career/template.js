@@ -1,5 +1,5 @@
 // Career Guider: vertical video for a job, an education call or another opportunity. Drawing helpers are the ones of the UGC Myth Busters videos.
-const C={bg:'#0b1740',mid:'#16265c',line:'#33457f',y:'#fbbf24',ink:'#1b1302',w:'#fff',soft:'#c3cdee',red:'#f87171',green:'#4ade80',sky:'#60a5fa'};
+let C={bg:'#0b1740',mid:'#16265c',line:'#33457f',y:'#fbbf24',ink:'#1b1302',w:'#fff',soft:'#c3cdee',red:'#f87171',green:'#4ade80',sky:'#60a5fa'};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k;
 const P=(t,a,b)=>cl((t-a)/(b-a)),io=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,out=k=>1-Math.pow(1-k,3),back=k=>{const c=1.7;return k<=0?0:1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
 const E=(t,a,b)=>io(P(t,a,b)),O=(t,a,b)=>out(P(t,a,b)),B=(t,a,b)=>back(P(t,a,b));
@@ -18,39 +18,66 @@ function uni(k=0,c='#e8edff'){// university building, base at 0,0, 300 wide; k d
 return `<path d="M-165 -150L0 -232L165 -150Z" fill="${C.y}"/>${R(-150,-150,300,150,0,c)}${[-118,-66,66,118].map(x=>R(x-11,-134,22,134,3,'#aebbe6')).join('')}${R(-36,-104,72,104,4,'#0b1740')}<g>${R(-36,-104,36*(1-k*.85),104,2,'#7c4a21')}${R(36-36*(1-k*.85),-104,36*(1-k*.85),104,2,'#8d5628')}</g><circle cy="-184" r="17" fill="#0b1740"/><path d="M0 -194v11l7 5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
 // ---------- Career Guider daily template ----------
 // window.V = the queue item, window.D = seconds of each scene (after the voice)
+const THEMES=[{},{bg:'#06281f',line:'#1f5a4a',soft:'#bfe5d8'},{bg:'#2b1040',line:'#59367a',soft:'#e0ccf2'},{bg:'#fdf3df',line:'#e6d3ac',soft:'#6b5a35',w:'#1b1302',light:1},{bg:'#40121f',line:'#7a3346',soft:'#f2c9d2'},{bg:'#0b3142',line:'#2a5e74',soft:'#bfe0ee'},{bg:'#eaf2ff',line:'#c3d5f5',soft:'#41557d',w:'#0b1740',light:1}];
+const seed=[...String(V.id||V.title||'x')].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7),look=V.look||{},TH=THEMES[(look.theme??seed)%THEMES.length],VAR=(look.layout??(seed>>>3))%3;C={...C,...TH};
 const LOOK={job:{c:C.sky,d:'#06122f',label:'வேலைவாய்ப்பு',ic:'bag'},education:{c:C.green,d:'#06281a',label:'கல்வி வாய்ப்பு',ic:'cap'},opportunity:{c:C.y,d:C.ink,label:'புதிய வாய்ப்பு',ic:'star'}};
+if(TH.light)Object.assign(LOOK.job,{c:'#1d4ed8',d:'#fff'}),Object.assign(LOOK.education,{c:'#15803d',d:'#fff'}),Object.assign(LOOK.opportunity,{c:'#b45309',d:'#fff'});
 const L=()=>LOOK[V.kind];
 const icon={bag:(c,d)=>R(-120,-60,240,170,26,c)+`<path d="M-50 -60v-30q0 -22 22 -22h56q22 0 22 22v30" fill="none" stroke="${c}" stroke-width="20"/>`+R(-120,8,240,14,0,d)+R(-22,-6,44,42,8,d),
 cap:(c,d)=>`<path d="M0 -100L170 -30L0 40L-170 -30Z" fill="${c}"/><path d="M-95 14V80Q0 130 95 80V14L0 54Z" fill="${c}" opacity=".75"/><path d="M150 -22V70" stroke="${c}" stroke-width="12" stroke-linecap="round"/><circle cx="150" cy="82" r="16" fill="${c}"/>`,
+plane:(c)=>`<path d="M165 0C165 -22 130 -28 100 -28H45L-35 -125H-70L-28 -28H-95L-130 -65H-155L-138 0L-155 65H-130L-95 28H-28L-70 125H-35L45 28H100C130 28 165 22 165 0Z" fill="${c}" transform="rotate(-28)"/>`,
+medical:(c,d)=>R(-130,-130,260,260,56,c)+`<path d="M-32 -85h64v53h53v64h-53v53h-64v-53h-53v-64h53Z" fill="${d}"/>`,
+computer:(c,d)=>R(-150,-115,300,195,22,c)+R(-126,-92,252,150,8,d)+`<path d="M-60 -50l-38 34l38 34M60 -50l38 34l-38 34M18 -62L-18 30" fill="none" stroke="${c}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`+R(-32,80,64,32,0,c)+R(-85,108,170,20,10,c),
+train:(c,d)=>`<path d="M-95 -130H95Q125 -130 125 -95V60Q125 95 90 95H-90Q-125 95 -125 60V-95Q-125 -130 -95 -130Z" fill="${c}"/>`+R(-95,-92,85,72,12,d)+R(10,-92,85,72,12,d)+`<circle cx="-68" cy="42" r="18" fill="${d}"/><circle cx="68" cy="42" r="18" fill="${d}"/><path d="M-70 105L-105 145M70 105L105 145M-88 125H88" stroke="${c}" stroke-width="15" stroke-linecap="round"/>`,
+law:(c)=>`<path d="M0 -125V110M-75 115H75M-115 -88H115" stroke="${c}" stroke-width="17" stroke-linecap="round"/><path d="M-115 -88L-165 25H-65ZM115 -88L65 25H165Z" fill="none" stroke="${c}" stroke-width="10" stroke-linejoin="round"/><path d="M-170 25H-60Q-68 72 -115 72Q-162 72 -170 25ZM60 25H170Q162 72 115 72Q68 72 60 25Z" fill="${c}"/><circle cy="-125" r="19" fill="${c}"/>`,
+farm:(c)=>`<path d="M0 130V-40" stroke="${c}" stroke-width="17" stroke-linecap="round"/><path d="M0 30C-20 -50 -90 -70 -145 -55C-135 15 -75 50 0 30ZM0 -30C15 -115 80 -140 140 -125C132 -45 75 -10 0 -30Z" fill="${c}"/><path d="M-120 132H120" stroke="${c}" stroke-width="17" stroke-linecap="round"/>`,
+book:(c,d)=>`<path d="M0 -85Q-70 -125 -160 -105V95Q-70 75 0 115Q70 75 160 95V-105Q70 -125 0 -85Z" fill="${c}"/><path d="M0 -80V108M-125 -60Q-75 -68 -35 -48M-125 -15Q-75 -23 -35 -3M125 -60Q75 -68 35 -48M125 -15Q75 -23 35 -3" fill="none" stroke="${d}" stroke-width="11" stroke-linecap="round"/>`,
+bank:(c)=>`<path d="M-155 -50L0 -135L155 -50Z" fill="${c}"/>`+[-110,-37,37,110].map(x=>R(x-17,-35,34,115,4,c)).join('')+R(-150,92,300,30,6,c),
+globe:(c,d)=>`<circle r="130" fill="${c}"/><ellipse rx="58" ry="130" fill="none" stroke="${d}" stroke-width="11"/><path d="M-130 0H130M0 -130V130M-112 -65H112M-112 65H112" stroke="${d}" stroke-width="11"/>`,
+gear:(c,d)=>[0,45,90,135].map(a=>`<rect x="-27" y="-140" width="54" height="280" rx="12" fill="${c}" transform="rotate(${a})"/>`).join('')+`<circle r="100" fill="${c}"/><circle r="44" fill="${d}"/>`,
+camera:(c,d)=>R(-150,-78,300,200,34,c)+R(-60,-115,120,60,16,c)+`<circle cy="22" r="68" fill="${d}"/><circle cy="22" r="42" fill="${c}"/><circle cx="108" cy="-42" r="13" fill="${d}"/>`,
 star:(c)=>`<path d="${[...Array(10)].map((_,i)=>{const r=i%2?58:130,a=-Math.PI/2+i*Math.PI/5;return(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${c}" stroke="${c}" stroke-width="18" stroke-linejoin="round"/>`};
+const TOP=()=>icon[V.topic]||icon[L().ic];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const ctx=document.createElement('canvas').getContext('2d');
 const wide=(s,z,w=800)=>{ctx.font=`${w} ${z}px "Anek Tamil Variable"`;return ctx.measureText(s).width};
 /** Breaks a text into lines that fit, making it smaller until at most `max` lines are needed. */
 function fit(s,W,z,max,w=800,min=22){for(;;z-=2){const out=[];let l='';for(const x of String(s).split(' ')){const n=l?l+' '+x:x;if(l&&wide(n,z,w)>W){out.push(l);l=x}else l=n}out.push(l);if((out.length<=max&&out.every(x=>wide(x,z,w)<=W))||z<=min)return{z,out}}}
 function para(x,y,s,W,z,max,o={}){const f=fit(s,W,z,max,o.w||800),h=f.z*1.32;return{svg:f.out.map((l,i)=>T(x,y+f.z*.95+i*h,f.z,esc(l),o)).join(''),h:f.out.length*h}}
+const crew=(t,o=0)=>[{t,m:1,sh:['#fbbf24','#38bdf8','#fb923c'][(seed+o)%3],tr:'#334155'},{t:t+1,m:1,girl:1,sh:['#0d9488','#9333ea','#be185d'][(seed+o)%3],sc:['#5eead4','#d8b4fe','#fbcfe8'][(seed+o)%3]}];
+const badge=(x,y,s,t)=>G(x,y,s*(1+.02*Math.sin(t*3)),`<circle r="230" fill="${L().c}" opacity=".18"/><circle r="185" fill="${L().c}"/>`+G(0,0,.95,TOP()(L().d,L().c)));
+/** A real photo, darkened below so that the words stay readable, slowly moving; its author and licence always stand on it. */
+const photo=(t,d,y,h)=>{const k=1.04+.06*cl(t/d);return `<clipPath id="ph"><rect x="0" y="${y}" width="1080" height="${h}"/></clipPath><g clip-path="url(#ph)"><image href="${V.photo_file}" x="0" y="${y}" width="1080" height="${h}" preserveAspectRatio="xMidYMid slice" transform="translate(540 ${y+h/2}) scale(${k}) translate(-540 ${-(y+h/2)})"/></g><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.bg}"/><stop offset=".12" stop-color="${C.bg}" stop-opacity="0"/><stop offset=".8" stop-color="${C.bg}" stop-opacity="0"/><stop offset="1" stop-color="${C.bg}"/></linearGradient></defs><rect x="0" y="${y-1}" width="1080" height="${h+2}" fill="url(#pg)"/>`+T(1050,y+h-60,22,'Photo: '+esc(V.photo_credit),{a:'end',f:'#fff',w:600,o:.95}).replace('<text ','<text stroke="#000" stroke-width="5" paint-order="stroke" ')};
+const decor=(t)=>{let g='';const c=C.line;if(VAR===0)for(let i=0;i<7;i++)g+=`<circle cx="${(i*197+60)%1080}" cy="${300+((i*331+t*14)%1200)}" r="${40+i*13}" fill="${c}" opacity=".22"/>`;else if(VAR===1)for(let i=0;i<5;i++)g+=`<path d="M-100 ${520+i*260+20*Math.sin(t*.6+i)}Q270 ${400+i*260} 540 ${520+i*260}T1180 ${520+i*260}" fill="none" stroke="${c}" stroke-width="26" opacity=".25"/>`;else for(let i=0;i<9;i++)g+=`<g transform="translate(${(i*263+90)%1080} ${320+(i*397)%1180}) rotate(${i*40+t*7})"><rect x="-38" y="-38" width="76" height="76" rx="16" fill="${c}" opacity=".28"/></g>`;return g};
 const SCN={
-hook(t,d,s){const a=O(t,.1,.6),p=para(540,360,s.big,920,104,3,{f:C.w}),q=para(540,380+p.h,s.small||'',900,62,3,{f:L().c});
-return G(0,lerp(40,0,a),1,p.svg,a)+G(0,lerp(40,0,O(t,1,1.5)),1,q.svg,O(t,1,1.5))+G(215,1450,1.75,man({t,m:1,sh:C.y,tr:'#334155',a:.0}))+G(450,1450,1.35,man({t:t+1,m:1,a:B(t,1.2,1.9)*.95}))+G(690,1450,1.7,man({t:t+2,m:1,girl:1,sh:'#0d9488',sc:'#5eead4'}))
-+G(905,1290,B(t,.7,1.3)*(.85+.03*Math.sin(t*4)),icon[L().ic](L().c,L().d))},
-title(t,d,s){const a=B(t,.1,.7),k=O(t,.5,1),p=fit(s.big,800,82,3),h=p.z*1.32,H=330+p.out.length*h,q=O(t,1.1,1.6);let y=430;
-let g=R(80,y,920,H+(s.small?90:0),36,'#fff')+R(80,y,920,150,36,L().c)+R(80,y+90,920,60,0,L().c)+G(190,y+78,.42,icon[L().ic](L().d,L().c))+T(280,y+97,54,L().label,{a:'start',f:L().d,w:800});
-g+=p.out.map((l,i)=>T(540,y+250+i*h,p.z,esc(l),{f:C.ink,w:800,o:k})).join('');const r=para(540,y+215+p.out.length*h,s.small||'',820,46,2,{f:'#1e3a8a',w:700,o:q});g+=r.svg;
-return G(540,700,lerp(.9,1,a),`<g transform="translate(-540 -700)">${g}</g>`,a)+G(540,1440,1.35,man({t,m:1,a:B(t,1,1.6)*.95}))},
+hook(t,d,s){const a=O(t,.1,.6),p=para(540,V.photo_file?1000:360,s.big,920,V.photo_file?92:104,3,{f:C.w}),q=para(540,(V.photo_file?1020:380)+p.h,s.small||'',900,60,2,{f:L().c}),words=G(0,lerp(40,0,a),1,p.svg,a)+G(0,lerp(40,0,O(t,1,1.5)),1,q.svg,O(t,1,1.5)),[m,w]=crew(t);
+if(V.photo_file)return photo(t,d,270,720)+words;
+if(VAR===1)return words+badge(540,1225,B(t,.6,1.3)*.92,t)+G(170,1470,1.2,man({...m,a:B(t,1.2,1.9)*.95}))+G(910,1470,1.2,man(w));
+if(VAR===2)return words+G(300,1470,2.5,man({...(seed%2?m:w),a:B(t,1.2,1.9)*.95}))+badge(760,1190,B(t,.6,1.3)*.98,t);
+return words+G(215,1450,1.75,man(m))+G(450,1450,1.35,man({t:t+1,m:1,a:B(t,1.2,1.9)*.95}))+G(690,1450,1.7,man(w))+G(915,1290,B(t,.7,1.3)*(.8+.03*Math.sin(t*4)),TOP()(L().c,TH.light?C.bg:L().d))},
+title(t,d,s){const a=B(t,.1,.7),k=O(t,.5,1),q=O(t,1.1,1.6);
+if(VAR===1){const p=para(540,960,s.big,900,86,3,{o:k}),r=para(540,985+p.h,s.small||'',880,50,2,{f:L().c,o:q});return badge(540,640,a*1.2,t)+p.svg+r.svg}
+if(VAR===2){const p=fit(s.big,840,88,3),h=p.z*1.32,H=p.out.length*h+190;return R(0,470,1080*O(t,.1,.7),H,0,L().c)+p.out.map((l,i)=>T(90,560+i*h+p.z*.9,p.z,esc(l),{a:'start',f:L().d,w:800,o:k})).join('')+para(540,500+H,s.small||'',900,50,2,{o:q}).svg+G(300,1350,1.05,TOP()(L().c,TH.light?C.bg:L().d),q)+G(760,1460,1.45,man({...crew(t,1)[seed%2],a:B(t,1,1.6)*.95}))}
+const p=fit(s.big,800,82,3),h=p.z*1.32,H=330+p.out.length*h,y=430;let g=R(80,y,920,H+(s.small?90:0),36,'#fff')+R(80,y,920,150,36,L().c)+R(80,y+90,920,60,0,L().c)+G(190,y+75,.42,TOP()(L().d,L().c))+T(280,y+97,54,L().label,{a:'start',f:L().d,w:800});
+g+=p.out.map((l,i)=>T(540,y+250+i*h,p.z,esc(l),{f:C.ink,w:800,o:k})).join('')+para(540,y+215+p.out.length*h,s.small||'',820,46,2,{f:'#1e3a8a',w:700,o:q}).svg;
+return G(540,700,lerp(.9,1,a),`<g transform="translate(-540 -700)">${g}</g>`,a)+G(540,1440,1.35,man({...crew(t,2)[0],a:B(t,1,1.6)*.95}))},
 list(t,d,s){const n=s.items.length,gap=(d*.72)/n;let y=350;const p=para(540,y,s.head,920,72,2,{f:L().c,o:O(t,.1,.5)});y+=p.h+60;let o=p.svg;
-s.items.forEach((x,i)=>{const at=.5+i*gap,k=B(t,at,at+.55),f=fit(x,690,50,3,700,32),h=f.z*1.3,H=Math.max(150,f.out.length*h+70);if(k>0)o+=G(540,y+H/2,Math.min(k,1.03),R(-460,-H/2,920,H,26,'#fff')+`<circle cx="-375" r="46" fill="${L().c}"/>`+(s.steps?T(-375,19,54,i+1,{f:L().d}):tick(-375,4,24,L().d))+f.out.map((l,j)=>T(-290,-(f.out.length*h)/2+f.z*.98+j*h,f.z,esc(l),{a:'start',f:C.ink,w:700})).join(''));y+=H+32});return o},
-date(t,d,s){const a=B(t,.1,.7),k=B(t,.7,1.3),p=para(540,350,s.head||'விண்ணப்ப முடிவுத் திகதி',940,60,1,{f:C.w,o:O(t,.1,.5)});
-let g=R(-300,-290,600,600,44,'#fff')+R(-300,-290,600,160,44,C.red)+R(-300,-190,600,60,0,C.red)+`<path d="M-160 -335v90M160 -335v90" stroke="#fff" stroke-width="28" stroke-linecap="round"/>`+T(0,-180,66,esc(s.month),{f:'#3b0505'})+G(0,120,k*(1+.02*Math.sin(t*5)),T(0,40,250,esc(s.day),{f:'#b91c1c'}))+T(0,268,50,esc(s.year),{f:'#51608f'});
-const n=s.note?para(540,1230,s.note,900,54,2,{f:C.y,o:O(t,1.6,2.1)}).svg:'';return p.svg+G(540,850,a,g)+n},
+s.items.forEach((x,i)=>{const at=.5+i*gap,k=B(t,at,at+.55),W=VAR===1?740:690,f=fit(x,W,50,3,700,32),h=f.z*1.3,H=Math.max(150,f.out.length*h+70),mk=s.steps?z=>T(-375,19,54,i+1,{f:z}):z=>tick(-375,4,24,z),tx=(X,z)=>f.out.map((l,j)=>T(X,-(f.out.length*h)/2+f.z*.98+j*h,f.z,esc(l),{a:'start',f:z,w:700})).join('');
+if(k>0){const m=Math.min(k,1.03),sx=VAR===2?lerp(-200,0,cl(k)):0;o+=G(540+sx,y+H/2,VAR===2?1:m,VAR===1?`<rect x="-460" y="${-H/2}" width="920" height="${H}" rx="${H/2>75?60:75}" fill="${L().c}" fill-opacity=".14" stroke="${L().c}" stroke-width="5"/><circle cx="-375" r="46" fill="${L().c}"/>`+mk(L().d)+tx(-300,C.w):VAR===2?R(-460,-H/2,920,H,14,'#fff')+R(-460,-H/2,170,H,14,L().c)+R(-310,-H/2,20,H,0,L().c)+mk(L().d)+tx(-260,C.ink):R(-460,-H/2,920,H,26,'#fff')+`<circle cx="-375" r="46" fill="${L().c}"/>`+mk(L().d)+tx(-290,C.ink),cl(k))}y+=H+32});return o},
+date(t,d,s){const a=B(t,.1,.7),k=B(t,.7,1.3),p=para(540,350,s.head||'விண்ணப்ப முடிவுத் திகதி',940,60,1,{o:O(t,.1,.5)}),n=s.note?para(540,1230,s.note,900,54,2,{f:TH.light?'#b91c1c':C.y,o:O(t,1.6,2.1)}).svg:'';
+if(VAR===1){const r=330,c=2*Math.PI*r;return p.svg+G(540,840,a,`<circle r="${r}" fill="#fff"/><circle r="${r}" fill="none" stroke="${C.red}" stroke-width="34" stroke-dasharray="${c*O(t,.3,2.2)} ${c}" transform="rotate(-90)"/>`+T(0,-120,64,esc(s.month),{f:'#b91c1c',w:800})+G(0,60,k,T(0,40,230,esc(s.day),{f:C.ink,w:800}))+T(0,215,54,esc(s.year),{f:'#51608f'}))+n}
+if(VAR===2)return p.svg+G(540,840,a,R(-400,-260,800,520,40,'#fff')+R(-400,-260,330,520,40,C.red)+R(-110,-260,40,520,0,C.red)+G(-235,0,k,T(0,85,230,esc(s.day),{f:'#fff',w:800}))+fit(s.month,400,84,1).out.map(l=>T(165,0,fit(s.month,400,84,1).z,l,{f:C.ink,w:800})).join('')+T(165,100,76,esc(s.year),{f:'#b91c1c',w:800}))+n;
+let g=R(-300,-290,600,600,44,'#fff')+R(-300,-290,600,160,44,C.red)+R(-300,-190,600,60,0,C.red)+`<path d="M-160 -335v90M160 -335v90" stroke="${TH.light?C.ink:'#fff'}" stroke-width="28" stroke-linecap="round"/>`+T(0,-180,66,esc(s.month),{f:'#3b0505'})+G(0,120,k*(1+.02*Math.sin(t*5)),T(0,40,250,esc(s.day),{f:'#b91c1c'}))+T(0,268,50,esc(s.year),{f:'#51608f'});
+return p.svg+G(540,850,a,g)+n},
 end(t,d,s){const f=B(t,.2,.8),q=B(t,.9,1.5),h=B(t,2,2.6);
 return T(540,400,58,'இன்னும் பல வாய்ப்புகள்',{o:O(t,.1,.5)})+T(540,475,58,'நம்ம website ல',{o:O(t,.1,.5)})+G(540,750,q,R(-215,-215,430,430,30,'#fff')+`<image href="qr.svg" x="-195" y="-195" width="390" height="390"/>`)
-+T(540,1040,48,'careerguider.pages.dev',{f:C.y,o:O(t,1.1,1.6)})+G(540,1160,f*(1+.03*Math.sin(t*5)),R(-190,-60,380,120,60,C.y)+T(0,18,56,'Follow',{f:C.ink}))+G(540,1330,h,R(-430,-75,860,150,40,C.green)+para(0,-28,'தேவையானவங்களுக்கு share பண்ணுங்க',760,46,1,{f:'#06281a'}).svg)}
++T(540,1040,48,'careerguider.pages.dev',{f:TH.light?L().c:C.y,o:O(t,1.1,1.6)})+G(540,1160,f*(1+.03*Math.sin(t*5)),R(-190,-60,380,120,60,C.y)+T(0,18,56,'Follow',{f:C.ink}))+G(540,1330,h,R(-430,-75,860,150,40,C.green)+para(0,-28,'தேவையானவங்களுக்கு share பண்ணுங்க',760,46,1,{f:'#06281a'}).svg)}
 };
 window.total=()=>D.reduce((a,b)=>a+b,0);
 window.draw=T0=>{let s0=0,i=0;for(;i<D.length-1;i++){if(T0<s0+D[i])break;s0+=D[i]}
 const s=V.scenes[i],d=D[i],t=T0-s0,f=(i?cl(t/.25):1)*(i<D.length-1?cl((d-t)/.2):1);
 let h=`<g opacity="${f}">${SCN[s.type](t,d,s)}</g>`;
 const w=wide(L().label,38)+70;
-h+=para(540,1528,V.source_line,920,34,1,{f:C.soft,w:600}).svg+T(540,1608,28,'அறிவிப்பை வாசித்த பிறகே விண்ணப்பியுங்கள். AI குரல்.',{f:'#8e9cc9',w:500});
+h+=para(540,1528,V.source_line,920,34,1,{f:C.soft,w:600}).svg+T(540,1608,28,'அறிவிப்பை வாசித்த பிறகே விண்ணப்பியுங்கள். AI குரல்.',{f:C.soft,w:500,o:.8});
 h+=R(80,1690,920,10,5,C.line)+R(80,1690,920*cl(T0/total()),10,5,L().c);
-document.getElementById('s').innerHTML=`<rect width="1080" height="1920" fill="${C.bg}"/><clipPath id="lg"><circle cx="92" cy="182" r="44"/></clipPath><image href="logo.svg" x="48" y="138" width="88" height="88" clip-path="url(#lg)"/>`+T(154,196,42,'Career Guider',{a:'start'})+R(1032-w,142,w,80,40,L().c)+T(1032-w/2,195,38,L().label,{f:L().d})+h};
+document.getElementById('s').innerHTML=`<rect width="1080" height="1920" fill="${C.bg}"/>${decor(T0)}<clipPath id="lg"><circle cx="92" cy="182" r="44"/></clipPath><image href="logo.svg" x="48" y="138" width="88" height="88" clip-path="url(#lg)"/>`+T(154,196,42,'Career Guider',{a:'start'})+R(1032-w,142,w,80,40,L().c)+T(1032-w/2,195,38,L().label,{f:L().d})+h};

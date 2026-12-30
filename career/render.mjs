@@ -4,7 +4,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), req = createRequire(i
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const FONT = process.env.ANEK_CSS || req.resolve('@fontsource-variable/anek-tamil/index.css');
 export async function render(item, secs, wav, outFile, still) {
-  const tmp = fs.mkdtempSync('/tmp/career-'), page0 = path.join(here, `.page-${process.pid}.html`);
+  const tmp = fs.mkdtempSync('/tmp/career-'), page0 = path.join(here, `.page-${path.basename(tmp)}.html`);
   fs.writeFileSync(page0, `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${pathToFileURL(FONT)}"><style>body{margin:0}svg{display:block;font-family:'Anek Tamil Variable',sans-serif}</style><svg id=s width=1080 height=1920 viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg><script>window.V=${JSON.stringify(withDate(item)).replace(/</g, '\\u003c')};window.D=${JSON.stringify(secs)}</script><script src="template.js"></script>`);
   const br = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--allow-file-access-from-files'] });
   try {
