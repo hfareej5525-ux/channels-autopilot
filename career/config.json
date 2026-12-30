@@ -2,8 +2,25 @@
   "auto_post": true,
   "voice": "Zubenelgenubi",
   "style": "Friendly teacher telling a story to a younger brother. Relaxed, natural Sri Lankan Tamil, not a news reader. Say names, dates and numbers clearly.",
-  "times": { "job": "11:30", "education": "15:30", "opportunity": "20:30" },
+  "times": {
+    "job": [
+      "11:30",
+      "17:30"
+    ],
+    "education": [
+      "15:30",
+      "18:30"
+    ],
+    "opportunity": [
+      "20:30",
+      "21:30"
+    ],
+    "roundup": [
+      "13:30"
+    ]
+  },
   "min_days_before_closing": 2,
   "max_seconds": 88,
-  "site": "https://careerguider.pages.dev"
+  "site": "https://careerguider.pages.dev",
+  "max_new_per_day": 7
 }

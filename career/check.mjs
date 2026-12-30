@@ -8,7 +8,20 @@ const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 
 const T = ['ஜனவரி', 'பெப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஓகஸ்ட்', 'செப்டம்பர்', 'ஒக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
 /** Sites that copy notices. They may lead to a notice but are never its source. */
 const COPIES = /(^|\.)(gazette\.lk|plusinfo\.lk|gkiqmaster\.com|tamilguru\.lk|guruwaraya\.lk|ceylonvacancy\.com|governmentjobs\.lk|itpro\.lk|topjobs\.lk|facebook\.com|wa\.me|t\.me|youtube\.com|blogspot\.com)$/i;
-export function problems(q, now = Date.now(), log = readLog()) {
+export function problems(q, now = Date.now(), log = readLog()) { return q.entries ? roundup(q, now, log) : single(q, now, log); }
+/** Several notices in one video: every one of them has its own official source, words and closing date. "closing" of the item is the earliest of them. */
+function roundup(q, now, log) {
+  const e = [], need = (ok, m) => { if (!ok) e.push(m); }, L = q.entries, a = q.article || '', sc = q.scenes || [];
+  need(/^[a-z0-9-]{6,80}$/.test(q.id || ''), 'id'); need(['job', 'education', 'opportunity'].includes(q.kind), 'kind'); need(q.title && q.source_line, 'title, source_line'); need(L.length >= 2 && L.length <= 8, '2 to 8 entries');
+  need(q.checked === day(now) || q.checked === day(now - 864e5), 'checked: must be today or yesterday'); need(!log.some(x => x.state === 'scheduled' && x.id === q.id), 'already posted');
+  L.forEach((x, i) => { const n = `entry ${i + 1}: `; need(x.title && /^\d{4}-\d\d-\d\d$/.test(x.closing || ''), n + 'title, closing'); let host = ''; try { host = new URL(x.source_url).hostname; } catch { e.push(n + 'source_url'); } need(!COPIES.test(host), n + `copying site: ${host}`); need((x.evidence || '').length > 20, n + 'evidence'); need((Date.parse(x.closing + 'T23:59:59+05:30') - now) / 864e5 >= CFG.min_days_before_closing, n + 'closes too soon'); need(a.includes(x.source_url), n + 'link not in the article'); need(dateIn(x.closing, a), n + 'closing date not in the article'); });
+  need(q.closing === L.map(x => x.closing).sort()[0], 'closing: must be the earliest of the entries');
+  const shown = sc.filter(s => s.type === 'list').flatMap(s => s.items || []); need(sc[0]?.type === 'hook' && sc.at(-1)?.type === 'end' && !sc.some(s => s.type === 'date'), 'hook first, end last, no date scene'); need(L.every(x => shown.some(t => new RegExp(`(^|\\D)${+x.closing.slice(8)} ${MONTHS[+x.closing.slice(5, 7) - 1].slice(0, 3)}`, 'i').test(t))), 'lists: every entry shown with its date like "11 Jan"');
+  sc.forEach((s, i) => { need((s.say || '').trim().length > 8 && !/\n/.test(s.say), `scene ${i + 1}: say`); if (s.type === 'list') need(s.items?.length <= 4 && s.items.every(x => x.length <= 90), `scene ${i + 1}: up to 4 short items`); });
+  need(a.length > 200 && a.length < 4000 && a.includes(CFG.site) && /AI/.test(a), 'article: length, website link, AI voice'); return e;
+}
+const dateIn = (c, a) => { const [y, m, d] = c.split('-').map(Number); return new RegExp(`(^|\\D)0?${d}\\s*(${MONTHS[m - 1]}|${T[m - 1]})\\s*${y}`, 'i').test(a); };
+function single(q, now, log) {
   const e = [], need = (ok, m) => { if (!ok) e.push(m); };
   need(/^[a-z0-9-]{6,80}$/.test(q.id || ''), 'id');
   need(['job', 'education', 'opportunity'].includes(q.kind), 'kind');

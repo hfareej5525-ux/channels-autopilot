@@ -15,12 +15,15 @@ LOG = ROOT / "career/log.json"
 
 def slot(kind, log, now):
     """The next free time of this kind, at least 20 minutes ahead (Facebook needs 10)."""
-    h, m = map(int, CFG["times"][kind].split(":"))
     taken = {x.get("publish_at") for x in log}
-    d = now.astimezone(TZ).replace(hour=h, minute=m, second=0, microsecond=0)
-    while d < now + dt.timedelta(minutes=20) or d.isoformat() in taken:
-        d += dt.timedelta(days=1)
-    return d
+    day = now.astimezone(TZ).replace(hour=0, minute=0, second=0, microsecond=0)
+    for n in range(60):
+        for t in sorted(CFG["times"][kind]):
+            h, m = map(int, t.split(":"))
+            d = (day + dt.timedelta(days=n)).replace(hour=h, minute=m)
+            if d >= now + dt.timedelta(minutes=20) and d.isoformat() not in taken:
+                return d
+    raise RuntimeError("no free time")
 
 
 def main():
@@ -30,7 +33,7 @@ def main():
         if row["state"] == "made":
             q = json.loads((ROOT / f"out/{row['id']}.json").read_text(encoding="utf-8"))
             now = dt.datetime.now(TZ)
-            when = slot(q["kind"], log, now)
+            when = slot("roundup" if q.get("entries") else q["kind"], log, now)
             closes = dt.datetime.fromisoformat(q["closing"] + "T23:59:59+05:30")
             if not CFG["auto_post"] or not fb:
                 row.update(state="waiting", why="auto_post is off" if fb else "FB_5_CAREER_GUIDER secret is missing")

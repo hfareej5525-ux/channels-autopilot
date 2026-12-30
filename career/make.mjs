@@ -3,7 +3,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { CFG, problems, 
 const only = process.argv.slice(2).filter(Boolean), log = readLog(), Q = 'career/queue', OUT = 'out'; fs.mkdirSync(OUT, { recursive: true }); const report = [];
 for (const f of fs.readdirSync(Q).filter(x => x.endsWith('.json')).sort()) {
   const q = JSON.parse(fs.readFileSync(path.join(Q, f), 'utf8')); if (only.length ? !only.includes(q.id) : log.some(x => x.id === q.id)) continue;
-  const row = { id: q.id, kind: q.kind, title: q.title, source_url: q.source_url, closing: q.closing, at: new Date().toISOString() };
+  const row = { id: q.id, kind: q.kind, title: q.title, source_url: q.source_url, closing: q.closing, ...(q.entries ? { entries: q.entries.map(x => ({ title: x.title, source_url: x.source_url })) } : {}), at: new Date().toISOString() };
   try {
     const p = problems(q, Date.now(), only.length ? [] : log); if (p.length) throw new Error('check: ' + p.join(' | '));
     const lines = q.scenes.map(s => s.say.trim()), text = lines.join('\n\n'), wavF = `${OUT}/${q.id}.wav`; let c, h, why = '';
