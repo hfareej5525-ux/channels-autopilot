@@ -7,7 +7,7 @@ for (const f of fs.readdirSync(Q).filter(x => x.endsWith('.json')).sort()) {
   try {
     const p = problems(q, Date.now(), only.length ? [] : log); if (p.length) throw new Error('check: ' + p.join(' | '));
     const lines = q.scenes.map(s => s.say.trim()), text = lines.join('\n\n'), wavF = `${OUT}/${q.id}.wav`; let c, h, why = '';
-    for (let a = 0; a < 3 && !c; a++) { fs.writeFileSync(wavF, await speak(text)); try { const x = cut(wavF, lines); if (x.dur > CFG.max_seconds) throw new Error(`voice is ${x.dur.toFixed(0)} s, too long`); h = await listen(wavF, text); if (!h.ok) throw new Error('voice differs: ' + h.problems.join('; ')); c = x; } catch (e) { why = e.message; console.log(`  voice ${a + 1}: ${why}`); await new Promise(r => setTimeout(r, 25000)); } }
+    for (let a = 0; a < 2 && !c; a++) { fs.writeFileSync(wavF, await speak(text)); try { const x = cut(wavF, lines); if (x.dur > CFG.max_seconds) throw new Error(`voice is ${x.dur.toFixed(0)} s, too long`); h = await listen(wavF, text); if (!h.ok) throw new Error('voice differs: ' + h.problems.join('; ')); c = x; } catch (e) { why = e.message; console.log(`  voice ${a + 1}: ${why}`); await new Promise(r => setTimeout(r, 25000)); } }
     if (!c) throw new Error(why); console.log(q.id, 'scenes', c.secs.join(' '), 'offsets', c.off.join(' '));
     const turn = log.length + report.length; q.look ??= { theme: turn % 7, layout: turn % 3 }; // never the look of the video before
     if (q.photo) try { const f = `${process.cwd()}/${OUT}/${q.id}.jpg`, ph = await photo(q.photo, f); q.photo_file = 'file://' + f; q.photo_credit = ph.credit; q.article += '\n\n' + ph.line; } catch (e) { console.log('  drawn picture instead,', e.message); }
