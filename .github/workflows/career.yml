@@ -36,7 +36,7 @@ jobs:
       - name: Voice and video
         if: steps.fb.outputs.go == '1'
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_CAREER || secrets.GEMINI_API_KEY }}
           IDS: ${{ inputs.ids }}
         run: node career/make.mjs $IDS
       - uses: actions/upload-artifact@v4
