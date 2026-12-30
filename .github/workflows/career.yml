@@ -1,0 +1,45 @@
+name: 5 Career Guider (jobs, education, opportunities)
+# A new file in career/queue starts it: rules -> Gemini voice -> listening check -> video -> scheduled reel.
+on:
+  push:
+    paths: ['career/queue/**']
+  workflow_dispatch:
+    inputs:
+      ids: { description: 'Item ids to make again (empty: everything new)', default: '' }
+permissions:
+  contents: write
+concurrency:
+  group: career-guider
+  cancel-in-progress: false
+jobs:
+  career:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install tools
+        run: |
+          npm install --no-audit --no-fund
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q requests
+      - name: Voice and video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IDS: ${{ inputs.ids }}
+        run: node career/make.mjs $IDS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: career, path: "out/*.*", retention-days: 7, if-no-files-found: ignore }
+      - name: Schedule on Facebook
+        if: github.ref == 'refs/heads/main'
+        env:
+          FB_5_CAREER_GUIDER: ${{ secrets.FB_5_CAREER_GUIDER }}
+        run: python career/post.py
+      - name: Remember
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          git add career/log.json; git diff --cached --quiet && exit 0
+          git commit -q -m "career: log"; git pull --rebase -q; git push -q

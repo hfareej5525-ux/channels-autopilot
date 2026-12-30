@@ -1,0 +1,35 @@
+// The rules every item must pass before a voice is made, and again before it goes to Facebook.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const CFG = JSON.parse(fs.readFileSync(path.join(here, 'config.json'), 'utf8'));
+export const readLog = () => JSON.parse(fs.readFileSync(path.join(here, 'log.json'), 'utf8'));
+const day = ms => new Date(ms + 5.5 * 36e5).toISOString().slice(0, 10);
+const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+const T = ['ஜனவரி', 'பெப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஓகஸ்ட்', 'செப்டம்பர்', 'ஒக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
+/** Sites that copy notices. They may lead to a notice but are never its source. */
+const COPIES = /(^|\.)(gazette\.lk|plusinfo\.lk|gkiqmaster\.com|tamilguru\.lk|guruwaraya\.lk|ceylonvacancy\.com|governmentjobs\.lk|itpro\.lk|topjobs\.lk|facebook\.com|wa\.me|t\.me|youtube\.com|blogspot\.com)$/i;
+export function problems(q, now = Date.now(), log = readLog()) {
+  const e = [], need = (ok, m) => { if (!ok) e.push(m); };
+  need(/^[a-z0-9-]{6,80}$/.test(q.id || ''), 'id');
+  need(['job', 'education', 'opportunity'].includes(q.kind), 'kind');
+  need(/^\d{4}-\d\d-\d\d$/.test(q.closing || '') && !Number.isNaN(Date.parse(q.closing)), 'closing date missing');
+  let host = ''; try { const u = new URL(q.source_url); host = u.hostname; need(u.protocol === 'https:' || u.protocol === 'http:', 'source_url'); } catch { e.push('source_url'); }
+  need(!COPIES.test(host), `source is a copying site, not the official notice: ${host}`);
+  need(typeof q.evidence === 'string' && q.evidence.length > 20, 'evidence: the words of the official notice that give the closing date');
+  need(q.checked === day(now) || q.checked === day(now - 864e5), 'checked: must be today or yesterday');
+  if (q.closing) need((Date.parse(q.closing + 'T23:59:59+05:30') - now) / 864e5 >= CFG.min_days_before_closing, `closes too soon or already closed: ${q.closing}`);
+  need(!log.some(x => x.state === 'scheduled' && (x.id === q.id || x.source_url === q.source_url && x.title === q.title)), 'already posted');
+  need(q.title && q.source_line, 'title, source_line');
+  const sc = q.scenes || []; need(sc.length >= 4 && sc.length <= 8, '4 to 8 scenes');
+  need(sc[0]?.type === 'hook' && sc.at(-1)?.type === 'end' && sc.some(s => s.type === 'date'), 'needs hook first, a date scene, end last');
+  sc.forEach((s, i) => { need((s.say || '').trim().length > 8, `scene ${i + 1}: say`); need(!/\n/.test(s.say || ''), `scene ${i + 1}: say must be one line`); if (s.type === 'list') need(s.items?.length >= 1 && s.items.length <= 4 && s.items.every(x => x.length <= 90), `scene ${i + 1}: 1 to 4 short items`); });
+  // the spoken date must be the closing date: its month in words, in the date scene
+  if (q.closing) { const m = +q.closing.slice(5, 7) - 1, d = sc.find(s => s.type === 'date'); need(d && (d.say.includes(T[m]) || new RegExp(MONTHS[m], 'i').test(d.say)), `date scene must say the month ${T[m]}`); }
+  const a = q.article || ''; need(a.length > 200 && a.length < 4000, 'article length'); need(a.includes(CFG.site), 'article: website link'); need(a.includes(q.source_url), 'article: official link');
+  if (q.closing) { const [y, m, d] = q.closing.split('-').map(Number); need(new RegExp(`(^|\\D)0?${d}\\s*(${MONTHS[m - 1]}|${T[m - 1]})\\s*${y}`, 'i').test(a), 'article: closing date as "15 January 2027"'); }
+  need(/AI/.test(a), 'article: say that the voice is AI');
+  return e;
+}
+/** The calendar in the picture is drawn from the closing date itself, so it can never differ from it. */
+export function withDate(q) { const [y, m, d] = q.closing.split('-').map(Number); return { ...q, scenes: q.scenes.map(s => (s.type === 'date' ? { ...s, day: String(d), month: MONTHS[m - 1], year: String(y) } : s)) }; }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { let bad = 0; for (const f of process.argv.slice(2)) { const p = problems(JSON.parse(fs.readFileSync(f, 'utf8'))); console.log(path.basename(f), p.length ? '✗ ' + p.join(' | ') : '✓'); bad += p.length; } process.exit(bad ? 1 : 0); }

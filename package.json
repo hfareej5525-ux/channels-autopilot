@@ -1,1 +1,1 @@
-{ "name": "channels-autopilot", "private": true, "type": "module", "dependencies": { "playwright": "^1.49.0" } }
+{"name":"channels-autopilot","private":true,"type":"module","dependencies":{"@fontsource-variable/anek-tamil":"^6.0.0","playwright":"^1.66.1"}}
