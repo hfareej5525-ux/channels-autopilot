@@ -110,7 +110,7 @@ async function openStudio(file, dir) {
   page.on('dialog', d => d.dismiss().catch(() => {}));                    // every confirm() = "No" (safe choice)
   page.on('pageerror', e => log('page error:', e.message));
   const saves = [];
-  page.on('download', d => saves.push(d.saveAs(path.join(dir, d.suggestedFilename())).then(() => d.suggestedFilename())));
+  page.on('download', d => saves.push(d.saveAs(path.join(dir, d.suggestedFilename())).then(() => d.suggestedFilename()).catch(e => { console.log("save skipped:", e.message.slice(0,80)); return null; })));
   await page.goto(pathToFileURL(path.join(ROOT, 'studio', file)).href);
   await page.evaluate(() => { window.__copied = []; window.copy = async t => { window.__copied.push(String(t)); }; });
   return { browser, page, saves };
