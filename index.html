@@ -62,7 +62,7 @@ input[type=file]{display:none}
 summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}
 .seg{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #2a4a42;font-size:14px}.seg button{min-height:40px}
 </style>
-<header><div><h1>தஃப்ஸீர் தமிழ் ஸ்டுடியோ <small style="font-size:11px;opacity:.7">v31-quiet</small></h1><div class="sub">எல்லாப் படிகளும் திறந்திருக்கும் — மீதம் உள்ளவை ⚠ பட்டியலில்</div></div><button class="btn" id="advBtn" style="margin-left:auto">⚙ மேலும்</button></header>
+<header><div><h1>தஃப்ஸீர் தமிழ் ஸ்டுடியோ <small style="font-size:11px;opacity:.7">v31-flow</small></h1><div class="sub">எல்லாப் படிகளும் திறந்திருக்கும் — மீதம் உள்ளவை ⚠ பட்டியலில்</div></div><button class="btn" id="advBtn" style="margin-left:auto">⚙ மேலும்</button></header>
 <nav id="steps"></nav><div id="issueBox"></div>
 <main>
 <div id="partBar" class="card" hidden><div class="row"><b id="serName" style="color:var(--gold)"></b><select id="partSel" aria-label="பகுதி"></select></div>
@@ -74,17 +74,17 @@ summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-item
     <div class="mut"><b>அ)</b> சூரா பெயர்/எண்ணை எழுதி prompt-ஐ copy செய்யுங்கள் → Gemini "Tafsir Director"-ல் paste செய்து, புத்தகப் பக்கங்களின் PDF/படங்களை இணையுங்கள்.<br><b>ஆ)</b> Gemini தந்த script-ஐக் கீழே paste செய்யுங்கள்; தானாகச் சேர்க்கப்படும்.</div>
     <div class="row"><input id="sSurah" placeholder="சூரா பெயர் / எண் (உதா: 87)" style="flex:1;min-width:150px"><button class="btn pri" id="sCopy">📋 Gemini-க்கான prompt copy</button></div>
     <textarea id="sScript" placeholder="இங்கே paste செய்யுங்கள்" style="min-height:120px"></textarea>
-    <div id="sSt1" class="mut"></div>
+    <div id="sSt1" class="mut"></div><div id="sParts"></div>
     <div class="row"><button class="btn" id="sNew">➕ புதிய சூரா (எல்லாம் அழி)</button></div></div>
   <div class="card"><h2>2 · குரல் (ஒரே முறை)</h2>
     <div id="sKeyDone" class="mut" hidden></div>
     <div class="row" id="sKeyRow"><input id="sKey" type="password" placeholder="Gemini API key (ஒருமுறை மட்டும்)" autocomplete="off" style="flex:1;min-width:180px"></div>
     <div class="row"><input id="sPix" type="password" placeholder="Pixabay key (விருப்பம் — படங்களுக்கு)" autocomplete="off" style="flex:1;min-width:180px"></div>
-    <div class="row"><button class="btn pri" id="sAudio">🎙 குரல் + 🖼 படங்கள் தயார் செய்</button></div><div id="sSt2" class="mut"></div></div>
+    <div class="row"><button class="btn pri" id="sAudio">🎙 குரல் + 🖼 படங்கள் தயார் (இந்தப் பகுதி)</button></div><div id="sSt2" class="mut"></div></div>
   <div class="card"><h2>3 · பார்</h2>
     <div class="row"><button class="btn pri" id="sPrev">👁 முன்னோட்டம் பார்</button></div></div>
   <div class="card"><h2>4 · Video + Publish</h2>
-    <div class="row"><button class="btn pri" id="sVid">🎬 Video உருவாக்கு</button><button class="btn pri" id="sPub">📤 Publish (தேதி + போஸ்டர்)</button></div><div id="sSt4" class="mut">ஒரு நாளைக்கு ஒரு பகுதி (video) மட்டும் வெளியாகும்.</div></div>
+    <div class="row"><button class="btn pri" id="sVid">🎬 இந்தப் பகுதியின் Video</button><button class="btn pri" id="sPub">📤 Publish (தேதி + போஸ்டர்)</button></div><div id="sSt4" class="mut">ஒரு நாளைக்கு ஒரு பகுதி (video) மட்டும் வெளியாகும்.</div></div>
   <div class="card" id="instCard" hidden><div class="row"><button class="btn pri" id="instBtn">📲 App ஆக நிறுவு (home screen)</button></div></div>
   <div class="card"><label class="row" style="gap:8px"><input type="checkbox" id="sAdv"> 🔧 முழு படிகள் + சரிபார்ப்பு (தேவையானால் மட்டும்)</label></div>
 </section>
@@ -1378,6 +1378,7 @@ setTimeout(()=>keyRows(),1500);setTimeout(()=>keyRows(),4000);
 /* ---------- simple home ---------- */
 function goHome(){$$('.step').forEach(x=>x.classList.toggle('on',x.id==='stS'));$('#partBar').hidden=true;$('#homeBar').hidden=true;renderSimple();window.scrollTo(0,0)}
 function renderSimple(){const S=CUR.S,st=$('#sSt1');if(!S){st.textContent='';return}
+ (async()=>{const b=$('#sParts');b.textContent='';for(const it of S.items){const v=await voiceOf(it.P),miss=it.P.seq.filter(x=>!v[x.key]).length,sv=(FLOW.saved||{})[it.n];b.append(el('div',{class:'seg'},el('span',{style:'flex:1'},`பகுதி ${it.n}${it.n===(CUR.P&&CUR.P.part)?' ◀ இப்போது':''}`),el('span',{class:miss?'bad':'ok'},miss?`குரல்: ${miss} வரி இல்லை`:'குரல் ✓'),el('span',{class:sv?'ok':'mut',style:'margin-left:10px'},sv?'video ✓':'video —'),el('button',{class:'btn',style:'margin-left:8px',on:{click:async()=>{await selectPart(S.items.indexOf(it));renderSimple()}}},'தேர்வு')))}})();
  const E=S.items.flatMap(it=>it.E.map(e=>`பகுதி ${it.n}: ${e}`));st.textContent='';st.append(el('div',{class:E.length?'bad':'ok'},`${S.name||''} — ${Object.keys(S.texts).length}/${S.total||'?'} பகுதிகள் சேர்ந்தன`+(E.length?` · ${E.length} பிழை`:' ✓')));E.slice(0,6).forEach(e=>st.append(el('div',{class:'bad'},e)))}
 $('#homeBtn').onclick=goHome;
 $('#sAdv').checked=localStorage.getItem('adv')==='1';{const ap=()=>{$('#steps').style.display=$('#sAdv').checked?'':'none';localStorage.setItem('adv',$('#sAdv').checked?'1':'0')};$('#sAdv').onchange=ap;ap()}
@@ -1408,9 +1409,11 @@ $('#sAudio').onclick=async()=>{const st=$('#sSt2'),b=$('#sAudio');if(!CUR.S){st.
  b.disabled=true;try{st.textContent='ஓதல் குரல் பெறுகிறது…';await ensureQariAll();
   const k=$('#sKey').value.trim();if(k)$('#ttsKey').value=k;if(!$('#ttsKey').value){st.textContent='Gemini API key போடுங்கள்';return}
   st.textContent='தமிழ் குரல் உருவாக்குகிறது… (திரையை அணைக்காதீர்கள்)';await $('#ttsAll').onclick();
-  const pv=$('#sPix').value.trim();if(pv){await kset('pixkey',pv);$('#sPix').value=''}const r=await autoImages(m=>{st.textContent=m});FLOW.imgSkip=true;await saveFlow();$('#sKey').value='';keyRows();await loadImgs(CUR.P);st.textContent=`✓ குரல் தயார் · படங்கள்: ${r.n} சேர்ந்தன`+(r.miss?` · ${r.miss} கிடைக்கவில்லை (app காட்சி வரும்)`:'')+'. அடுத்து: முன்னோட்டம்.'}catch(e){st.textContent='பிழை: '+e.message}finally{b.disabled=false}};
-$('#sPrev').onclick=async()=>{if(!CUR.S)return toast('முதலில் script');$('#homeBar').hidden=false;await goStep(6);$('#homeBar').hidden=false};
-$('#sVid').onclick=async()=>{if(!CUR.S)return toast('முதலில் script');await goStep(7);$('#homeBar').hidden=false;$('#exAll').click()};
+  let miss=0;for(const it of CUR.S.items){const v=await voiceOf(it.P);miss+=it.P.seq.filter(x=>!v[x.key]).length}
+  if(miss){const why=($('#ttsSt').textContent||'').slice(0,160);st.className='bad';st.textContent=`⚠ ${miss} வரிக்குக் குரல் வரவில்லை. ${why||'Gemini key சரியா, இன்றைய கோட்டா தீர்ந்ததா என்று பாருங்கள்.'}`;return}
+  st.className='mut';const pv=$('#sPix').value.trim();if(pv){await kset('pixkey',pv);$('#sPix').value=''}const r=await autoImages(m=>{st.textContent=m});FLOW.imgSkip=true;await saveFlow();$('#sKey').value='';keyRows();await selectPart(CUR.i||0);renderSimple();st.textContent=`✓ குரல் தயார் · படங்கள்: ${r.n} சேர்ந்தன`+(r.miss?` · ${r.miss} கிடைக்கவில்லை (app காட்சி வரும்)`:'')+'. அடுத்து: முன்னோட்டம்.'}catch(e){st.textContent='பிழை: '+e.message}finally{b.disabled=false;try{await selectPart(CUR.i||0);renderSimple()}catch(e){}}};
+$('#sPrev').onclick=async()=>{if(!CUR.S)return toast('முதலில் script');await selectPart(CUR.i||0);await goStep(6);$('#homeBar').hidden=false};
+$('#sVid').onclick=async()=>{if(!CUR.S)return toast('முதலில் script');await selectPart(CUR.i||0);await goStep(7);$('#homeBar').hidden=false;$('#exOne').click()};
 $('#sPub').onclick=async()=>{if(!CUR.S)return toast('முதலில் script');await goStep(8);$('#homeBar').hidden=false};
 (async()=>{const WV='2026-12-31-clean';try{if(localStorage.getItem('appWipe')!==WV){try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}catch(e){}try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}await new Promise(r=>{try{const q=indexedDB.deleteDatabase('tafsirStudio');q.onsuccess=q.onerror=q.onblocked=()=>r()}catch(e){r()}});localStorage.setItem('appWipe',WV);location.reload();return}}catch(e){}
  await initQuran();await loadCustomScenes();await loadLibrary();LINKS=(await kget('links'))||LINKS;QARI_ID=(await kget('qari'))||QARI_ID;{const sel=$('#qariSel');QARI.forEach(q=>sel.append(el('option',{value:q[0]},q[1])));sel.value=QARI_ID;
