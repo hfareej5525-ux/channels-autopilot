@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thafseer Tamil Studio</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="claude:search" content="A phone-friendly studio that turns a Tamil tafsir or hadith script into a vertical 9:16 video for Shorts and Reels. Paste the script, add a Tamil narration audio file, preview the animated video with Quran text in Arabic calligraphy and Tamil captions, then save the video and copy captions. Dark green and gold, Islamic geometric style.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b211c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,7 +62,7 @@ input[type=file]{display:none}
 summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}
 .seg{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #2a4a42;font-size:14px}.seg button{min-height:40px}
 </style>
-<header><div><h1>தஃப்ஸீர் தமிழ் ஸ்டுடியோ</h1><div class="sub">எல்லாப் படிகளும் திறந்திருக்கும் — மீதம் உள்ளவை ⚠ பட்டியலில்</div></div><button class="btn" id="advBtn" style="margin-left:auto">⚙ மேலும்</button></header>
+<header><div><h1>தஃப்ஸீர் தமிழ் ஸ்டுடியோ <small style="font-size:11px;opacity:.7">v31-Dec-clean</small></h1><div class="sub">எல்லாப் படிகளும் திறந்திருக்கும் — மீதம் உள்ளவை ⚠ பட்டியலில்</div></div><button class="btn" id="advBtn" style="margin-left:auto">⚙ மேலும்</button></header>
 <nav id="steps"></nav><div id="issueBox"></div>
 <main>
 <div id="partBar" class="card" hidden><div class="row"><b id="serName" style="color:var(--gold)"></b><select id="partSel" aria-label="பகுதி"></select></div>
@@ -308,7 +309,7 @@ async function ingest(text){const blocks=splitBlocks(text);if(!blocks.length)ret
  await kset('ser_'+key,S);const list=(await kget('serList'))||[];if(!list.includes(key))list.unshift(key);await kset('serList',list.slice(0,60));
  return{S,added:items}}
 function expand(S){const parts=Object.keys(S.texts).map(Number).sort((a,b)=>a-b);S.items=parts.map(n=>Object.assign({n,text:S.texts[n]},parse(S.texts[n])));return S}
-async function openSeries(key,toPart){let S=await kget('ser_'+key);if(!S)return;expand(S);CUR.S=S;await loadFlow();await fillSaved();$('#savedSel').value=key;
+async function openSeries(key,toPart){let S=await kget('ser_'+key);if(!S)return;try{sessionStorage.setItem('resume','1')}catch(e){}expand(S);CUR.S=S;await loadFlow();await fillSaved();$('#savedSel').value=key;
  const sel=$('#partSel');sel.textContent='';S.items.forEach((it,i)=>sel.append(el('option',{value:i},`பகுதி ${it.n}/${S.total} · ${rangeTxt(it.P)} · ${it.P.title||''}`)));
  $('#partBar').hidden=!(CURSTEP>=5&&CURSTEP<=8);$('#serName').textContent=S.name||'';const i=Math.max(0,S.items.findIndex(x=>x.n===toPart));await selectPart(i<0?0:i);renderReport();renderChunks()}
 async function selectPart(i){if(PL.on)stop();CUR.i=i;$('#partSel').value=i;const it=CUR.S.items[i];CUR.P=it.P;await loadVoice(it.P);await loadImgs(it.P);build();renderPartInfo();renderPub();showSegs();draw(0)}
@@ -1297,13 +1298,13 @@ async function goStep(n){if(PL.on)stop();CURSTEP=n;$$('.step').forEach(x=>x.clas
  if(n===1)renderCont();if(n===2)renderReport();if(n===3)await renderImgs();if(n===4)renderChunks();if(n===5)showSegs();if(n===6)draw(PL.t);if(n===8)renderPub();
  await refreshFlow();window.scrollTo(0,0)}
 async function firstOpen(){await refreshFlow();let n=1;while(n<8&&DONE[n])n++;return n}
-async function renderCont(){const box=$('#contList');box.textContent='';const list=(await kget('serList'))||[];if(!list.length)return;box.append(el('h3',{},'அல்லது முன்பு தொடங்கியதைத் தொடருங்கள்:'));
+async function renderCont(){const box=$('#contList');box.textContent='';return;const list=(await kget('serList'))||[];if(!list.length)return;box.append(el('h3',{},'அல்லது முன்பு தொடங்கியதைத் தொடருங்கள்:'));
  for(const k of list.slice(0,8)){const S=await kget('ser_'+k);if(!S)continue;box.append(el('div',{class:'seg'},el('span',{style:'flex:1'},`${S.name||k} (${Object.keys(S.texts).length}/${S.total||'?'} பகுதிகள்)`),el('button',{class:'btn',on:{click:async()=>{await openSeries(k);await loadFlow();goStep(await firstOpen())}}},'தொடர்க →')))}}
 $('#advBtn').onclick=()=>{const on=$('#st9').classList.contains('on');if(on)goStep(CURSTEP);else{$$('.step').forEach(x=>x.classList.toggle('on',x.id==='st9'));renderCsList();$('#brandIn').value=BRAND}};
 $('#sentBtn').onclick=async()=>{FLOW.sent=true;await saveFlow();await refreshFlow();goStep(2)};
 $('#skipImgs').onclick=async()=>{FLOW.imgSkip=true;await saveFlow();await refreshFlow()};
 $('#previewOk').onclick=async()=>{FLOW.preview=true;await saveFlow();await refreshFlow();toast(DONE[6]?'✓ சரி — அடுத்து: 7. Video':'✓ குறித்துக்கொண்டது — ஆனால் முந்தைய படி இன்னும் முடியவில்லை (கீழே பாருங்கள்)')};
-$('#newSer').onclick=async()=>{CUR.S=null;CUR.P=null;CUR.TL=null;$('#partBar').hidden=true;await loadFlow();FLOW={saved:{},pub:{},verified:{}};await saveFlow();goStep(1)};
+$('#newSer').onclick=async()=>{try{sessionStorage.removeItem('resume')}catch(e){}CUR.S=null;await kset('flow_new',{saved:{},pub:{},verified:{}});location.reload()};
 $('#brandIn').onchange=async e=>{BRAND=e.target.value.trim()||'தஃப்ஸீர் தமிழ்';await kset('brand',BRAND);draw(PL.t)};
 $('#themeSel').onchange=async e=>{THEME_SEL=e.target.value;await kset('theme',THEME_SEL);draw(PL.t)};
 $('#csPrompt').onclick=()=>{const n=$('#csName').value.trim(),d=$('#csDesc').value.trim();if(!n||!d)return toast('பெயரும் விவரமும் எழுதுங்கள்');
@@ -1335,11 +1336,12 @@ $('#lnSave').onclick=async()=>{LINKS={yt:$('#lnYt').value.trim(),fb:$('#lnFb').v
 $('#bkInBtn').onclick=()=>$('#bkIn').click();
 $('#bkIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const st=$('#bkSt');st.textContent='ஏற்றுகிறது…';try{const j=JSON.parse(await f.text());if(j.app!=='thafseer-tamil-studio')throw new Error('இது சரியான backup அல்ல');
  let n=0;for(const k in j.data){await kset(k,dec(j.data[k]));n++}st.textContent=`✓ ${n} பதிவுகள் ஏற்றப்பட்டன — app மீண்டும் தொடங்குகிறது`;setTimeout(()=>location.reload(),1200)}catch(err){st.textContent='பிழை: '+err.message}};
-(async()=>{await initQuran();await loadCustomScenes();await loadLibrary();LINKS=(await kget('links'))||LINKS;QARI_ID=(await kget('qari'))||QARI_ID;{const sel=$('#qariSel');QARI.forEach(q=>sel.append(el('option',{value:q[0]},q[1])));sel.value=QARI_ID;
+(async()=>{const WV='2026-12-31-clean';try{if(localStorage.getItem('appWipe')!==WV){try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}catch(e){}try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}await new Promise(r=>{try{const q=indexedDB.deleteDatabase('tafsirStudio');q.onsuccess=q.onerror=q.onblocked=()=>r()}catch(e){r()}});localStorage.setItem('appWipe',WV);location.reload();return}}catch(e){}
+ await initQuran();await loadCustomScenes();await loadLibrary();LINKS=(await kget('links'))||LINKS;QARI_ID=(await kget('qari'))||QARI_ID;{const sel=$('#qariSel');QARI.forEach(q=>sel.append(el('option',{value:q[0]},q[1])));sel.value=QARI_ID;
  {const mo=$('#moodOn');const mv=await kget('mood');if(mv!=null)MOOD_ON=mv;mo.checked=MOOD_ON;mo.onchange=async()=>{MOOD_ON=mo.checked;await kset('mood',MOOD_ON);renderChunks();toast('📋 Style-ஐ AI Studio-வில் மீண்டும் paste செய்யுங்கள்')}}
  sel.onchange=async()=>{QARI_ID=sel.value;await kset('qari',QARI_ID);toast('📋 Style-ஐ AI Studio-வில் மீண்டும் paste செய்யுங்கள்');$('#qariSt').className='mut';$('#qariSt').textContent=QARI_ID==='ai'?'AI குரல்: ஆயத்துகளும் AI Studio பட்டியலில் வரும் (📋 Style-இல் தஜ்வீத் விதிகள் உள்ளன).':'⬇ ஓதலைப் பெறுகிறது…';renderChunks();refreshFlow()}}await ttsInit();$('#lnYt').value=LINKS.yt||'';$('#lnFb').value=LINKS.fb||'';if(GH){$('#ghOwner').value=GH.owner;$('#ghRepo').value=GH.repo}const th=await kget('theme');if(th!=null){THEME_SEL=th;$('#themeSel').value=th}const b=await kget('brand');if(b)BRAND=b;await fillSaved();
- const list=(await kget('serList'))||[];if(list[0])await openSeries(list[0]);await loadFlow();goStep(await firstOpen());draw(0)})();
-if(location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+ const list=(await kget('serList'))||[];let rs=null;try{rs=sessionStorage.getItem('resume')}catch(e){}if(rs&&list[0])await openSeries(list[0]);await loadFlow();goStep(rs?await firstOpen():1);draw(0)})();
+if(location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)&&'serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(a=>a.forEach(r=>r.unregister()))}catch(e){}}
 document.fonts&&document.fonts.ready.then(()=>draw(PL.t));
 window.TS={moveImg:(...a)=>moveImg(...a),MOVES,squareCard:(...a)=>squareCard(...a),statusClip:(...a)=>statusClip(...a),pinText:(...a)=>pinText(...a),parse,ingest,openSeries,CUR,frame,build,loadQuranText,importChunk,chunkPlan,drawScene,SCENE_IDS,drawBg,putImg};
 }
