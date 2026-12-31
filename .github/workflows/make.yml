@@ -62,5 +62,22 @@ jobs:
           git pull --rebase || true
           git push || true
           gh label create autopilot --color 0E8A16 2>/dev/null || true
-          python autopilot/publish.py issue out ${{ github.run_id }} > body.md
-          gh issue create --title "📦 Videos $(TZ=Asia/Colombo date +%d-%b) — approve?" --label autopilot --body-file body.md
+      - name: Auto-approve and schedule (YouTube + Facebook)
+        if: always() && hashFiles('out/*/publish_plan.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YT_TOKEN_3_EDUCATION: ${{ secrets.YT_TOKEN_3_EDUCATION }}
+          YT_TOKEN_2_WHAT_IF: ${{ secrets.YT_TOKEN_2_WHAT_IF }}
+          FB_3_EDUCATION: ${{ secrets.FB_3_EDUCATION }}
+          FB_2_WHAT_IF: ${{ secrets.FB_2_WHAT_IF }}
+        run: |
+          git config user.name "autopilot"
+          git config user.email "autopilot@users.noreply.github.com"
+          python autopilot/publish.py decide out "/approve" > result.md || true
+          [ -s result.md ] || echo "⚠ schedule failed — see Actions" > result.md
+          git add autopilot/slots.json
+          git commit -m "autopilot: schedule" || true
+          git pull --rebase || true
+          git push || true
+          URL=$(gh issue create --title "✅ Videos $(TZ=Asia/Colombo date +%d-%b) — auto-scheduled" --label autopilot --body-file result.md)
+          gh issue close "$URL" || true
