@@ -62,7 +62,7 @@ input[type=file]{display:none}
 summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}
 .seg{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #2a4a42;font-size:14px}.seg button{min-height:40px}
 </style>
-<header><div><h1>தஃப்ஸீர் தமிழ் ஸ்டுடியோ <small style="font-size:11px;opacity:.7">v31-prompt</small></h1><div class="sub">எல்லாப் படிகளும் திறந்திருக்கும் — மீதம் உள்ளவை ⚠ பட்டியலில்</div></div><button class="btn" id="advBtn" style="margin-left:auto">⚙ மேலும்</button></header>
+<header><div><h1>தஃப்ஸீர் தமிழ் ஸ்டுடியோ <small style="font-size:11px;opacity:.7">v31-quiet</small></h1><div class="sub">எல்லாப் படிகளும் திறந்திருக்கும் — மீதம் உள்ளவை ⚠ பட்டியலில்</div></div><button class="btn" id="advBtn" style="margin-left:auto">⚙ மேலும்</button></header>
 <nav id="steps"></nav><div id="issueBox"></div>
 <main>
 <div id="partBar" class="card" hidden><div class="row"><b id="serName" style="color:var(--gold)"></b><select id="partSel" aria-label="பகுதி"></select></div>
@@ -1287,18 +1287,12 @@ async function stepDone(n){const S=CUR.S;switch(n){
  default:return false}}
 let DONE=[];
 /* every step is open; what is still wrong or missing is listed here, each with a jump (and an automatic fix where the app can do it) */
-async function issues(){const S=CUR.S,L=[];if(!S)return[{step:1,txt:'சூரா / script இன்னும் தொடங்கவில்லை'}];
- for(let k=1;k<=S.total;k++)if(!S.texts[k])L.push({step:2,txt:`பகுதி ${k}-இன் script இன்னும் ஒட்டப்படவில்லை`});
+async function issues(){const S=CUR.S,L=[];if(!S)return[];
  for(const it of S.items)if(it.E.length)L.push({step:2,it,txt:`பகுதி ${it.n}: script-இல் ${it.E.length} பிழை (${it.E[0].slice(0,50)}…)`});
- if(!FLOW.imgSkip){for(const it of S.items){let m=0;for(const im of it.P.imgs||[])if(!(await kget('img:'+im.id))&&!LIB.images[im.id])m++;if(m)L.push({step:3,it,txt:`பகுதி ${it.n}: ${m} படம் இல்லை`})}}
  for(const it of S.items){if(it.E.length)continue;const P=it.P,v=await voiceOf(P),miss=P.seq.filter(x=>!v[x.key]),mr=miss.filter(x=>x.k==='rec').length,mt=miss.length-mr,sus=P.seq.filter(x=>v[x.key]&&v[x.key].sus);
   if(mr&&QARI_ID!=='ai'&&P.type==='quran')L.push({step:4,it,txt:`பகுதி ${it.n}: ${mr} ஆயத்தின் காரி ஓதல் வரவில்லை`,fix:'qari'});else if(mr)mt+=mr;
   if(mt)L.push({step:4,it,txt:`பகுதி ${it.n}: ${mt} வரிக்கு குரல் இல்லை`,fix:TTS.key?'tts':null});
-  if(sus.length)L.push({step:4,it,txt:`பகுதி ${it.n}: ${sus.length} வரியில் குரலும் எழுத்தும் பொருந்தாமல் இருக்கலாம்`,fix:TTS.key?'sus':null,sus});
-  if(!(FLOW.verified&&FLOW.verified[P.part]))L.push({step:5,it,txt:`பகுதி ${it.n}: பொருள் சரிபார்ப்பு (Gemini) செய்யவில்லை`,why:'இதை app தானாகச் செய்ய முடியாது: புத்தகப் படங்கள் உங்கள் Gemini chat-இல் உள்ளன, app-இடம் இல்லை.'});
-  else{const ok=await okOf(P),ur=P.seq.filter(x=>x.k==='rec'&&v[x.key]&&!v[x.key].src&&!ok[x.key]).length;if(ur)L.push({step:5,it,txt:`பகுதி ${it.n}: AI ஓதிய ${ur} ஆயத்தை ☑ சரிபார்க்கவில்லை`})}}
- if(!FLOW.preview)L.push({step:6,txt:'முன்னோட்டம் பார்த்து "சரி" அழுத்தவில்லை',soft:1});
- for(const it of S.items)if(!(FLOW.saved||{})[it.n])L.push({step:7,it,txt:`பகுதி ${it.n}: video இன்னும் சேமிக்கவில்லை`,soft:1});
+  if(sus.length)L.push({step:4,it,txt:`பகுதி ${it.n}: ${sus.length} வரியில் குரலும் எழுத்தும் பொருந்தாமல் இருக்கலாம்`,fix:TTS.key?'sus':null,sus});}
  return L}
 async function fixIssue(x,st){st.className='mut';try{
  if(x.fix==='qari'){st.textContent=' ஓதல் பெறுகிறது…';await renderChunks();await refreshFlow();return}
@@ -1311,16 +1305,16 @@ async function refreshFlow(){try{await refreshFlow0()}catch(e){console.error('re
 async function refreshFlow0(){const nav=$('#steps');DONE=[];for(let n=1;n<=8;n++)DONE[n]=CUR.S||n===1?await stepDone(n):false;ISS=await issues();
  const bad=n=>ISS.some(x=>x.step===n&&!x.soft);
  nav.textContent='';for(let n=1;n<=8;n++){const b=el('button',{class:(n===CURSTEP?'on ':'')+(DONE[n]?'done':'')},`${DONE[n]?'✓':bad(n)?'⚠':'●'} ${n}. ${STEPS[n-1]}`);b.onclick=()=>goStep(n);nav.append(b)}
- const box=$('#issueBox');box.textContent='';const hard=ISS.filter(x=>!x.soft);
- if(CUR.S&&ISS.length){const det=el('details',{class:'card',style:'margin:6px 0;border:2px solid '+(hard.length?'#c0504d':'#8a7a3a')});if(hard.length&&CURSTEP>=4)det.open=true;
-  det.append(el('summary',{style:'cursor:pointer;font-weight:600'},hard.length?`⚠ சரிசெய்ய வேண்டியவை: ${hard.length}`:`மீதம் உள்ளவை: ${ISS.length}`+' (அழுத்தி பாருங்கள்)'));
-  ISS.slice(0,30).forEach(x=>{const st=el('span',{class:'mut'});det.append(el('div',{class:'row',style:'border-top:1px solid #2a4a40;padding:4px 0'},
-   el('span',{class:x.soft?'mut':'bad',style:'flex:1;min-width:180px'},`படி ${x.step} · ${x.txt}`+(x.why?' — '+x.why:'')),
+ const box=$('#issueBox');box.textContent='';const MY=ISS.filter(x=>x.step===CURSTEP&&!x.soft),hard=MY;
+ if(CUR.S&&MY.length){const det=el('details',{class:'card',style:'margin:6px 0;border:2px solid '+(hard.length?'#c0504d':'#8a7a3a')});det.open=true;
+  det.append(el('summary',{style:'cursor:pointer;font-weight:600'},`⚠ இந்தப் படியில் ${MY.length} பிழை`));
+  MY.slice(0,30).forEach(x=>{const st=el('span',{class:'mut'});det.append(el('div',{class:'row',style:'border-top:1px solid #2a4a40;padding:4px 0'},
+   el('span',{class:x.soft?'mut':'bad',style:'flex:1;min-width:180px'},x.txt+(x.why?' — '+x.why:'')),
    x.fix?el('button',{class:'btn pri',style:'background:#0e7a5f',on:{click:()=>fixIssue(x,st)}},'⚡ தானாக சரிசெய்'):'',
-   el('button',{class:'btn',on:{click:()=>jumpTo(x)}},`→ படி ${x.step}`),st))});box.append(det)}
+   st))});box.append(det)}
  document.querySelectorAll('.nextRow').forEach(x=>x.remove());const sec=$('#st'+CURSTEP);if(sec&&CURSTEP<8){const card=sec.querySelector('.card')||sec;const nb=el('button',{class:'btn pri'},`அடுத்து: ${CURSTEP+1}. ${STEPS[CURSTEP]} →`);nb.onclick=()=>goStep(CURSTEP+1);
   const mine=ISS.filter(x=>x.step===CURSTEP&&!x.soft).length;
-  card.append(el('div',{class:'nextRow'},mine?el('span',{class:'bad',style:'margin-right:auto'},`⚠ இந்தப் படியில் இன்னும் ${mine} விஷயம் உள்ளது — மேலே உள்ள பட்டியலைப் பாருங்கள். அடுத்த படிக்குச் செல்லலாம், ஆனால் video-க்கு முன் சரிசெய்ய வேண்டும்.`):'',nb))}}
+  card.append(el('div',{class:'nextRow'},nb))}}
 async function goStep(n){if(PL.on)stop();if(n>0&&$('#homeBar'))$('#homeBar').hidden=false;CURSTEP=n;$$('.step').forEach(x=>x.classList.toggle('on',x.id==='st'+n));$('#partBar').hidden=!(CUR.S&&n>=5&&n<=8);
  if(n===1)renderCont();if(n===2)renderReport();if(n===3)await renderImgs();if(n===4)renderChunks();if(n===5)showSegs();if(n===6)draw(PL.t);if(n===8)renderPub();
  await refreshFlow();window.scrollTo(0,0)}
