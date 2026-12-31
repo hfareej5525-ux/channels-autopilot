@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thafseer Tamil Studio</title>
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b211c"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="claude:search" content="A phone-friendly studio that turns a Tamil tafsir or hadith script into a vertical 9:16 video for Shorts and Reels. Paste the script, add a Tamil narration audio file, preview the animated video with Quran text in Arabic calligraphy and Tamil captions, then save the video and copy captions. Dark green and gold, Islamic geometric style.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b211c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,7 +62,7 @@ input[type=file]{display:none}
 summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}
 .seg{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #2a4a42;font-size:14px}.seg button{min-height:40px}
 </style>
-<header><div><h1>தஃப்ஸீர் தமிழ் ஸ்டுடியோ <small style="font-size:11px;opacity:.7">v31-hooks</small></h1><div class="sub">எல்லாப் படிகளும் திறந்திருக்கும் — மீதம் உள்ளவை ⚠ பட்டியலில்</div></div><button class="btn" id="advBtn" style="margin-left:auto">⚙ மேலும்</button></header>
+<header><div><h1>தஃப்ஸீர் தமிழ் ஸ்டுடியோ <small style="font-size:11px;opacity:.7">v31-app</small></h1><div class="sub">எல்லாப் படிகளும் திறந்திருக்கும் — மீதம் உள்ளவை ⚠ பட்டியலில்</div></div><button class="btn" id="advBtn" style="margin-left:auto">⚙ மேலும்</button></header>
 <nav id="steps"></nav><div id="issueBox"></div>
 <main>
 <div id="partBar" class="card" hidden><div class="row"><b id="serName" style="color:var(--gold)"></b><select id="partSel" aria-label="பகுதி"></select></div>
@@ -76,6 +76,7 @@ summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-item
     <div id="sSt1" class="mut"></div>
     <div class="row"><button class="btn" id="sNew">➕ புதிய சூரா (எல்லாம் அழி)</button></div></div>
   <div class="card"><h2>2 · குரல் (ஒரே முறை)</h2>
+    <div id="sKeyDone" class="mut" hidden></div>
     <div class="row" id="sKeyRow"><input id="sKey" type="password" placeholder="Gemini API key (ஒருமுறை மட்டும்)" autocomplete="off" style="flex:1;min-width:180px"></div>
     <div class="row"><input id="sPix" type="password" placeholder="Pixabay key (விருப்பம் — படங்களுக்கு)" autocomplete="off" style="flex:1;min-width:180px"></div>
     <div class="row"><button class="btn pri" id="sAudio">🎙 குரல் + 🖼 படங்கள் தயார் செய்</button></div><div id="sSt2" class="mut"></div></div>
@@ -83,6 +84,7 @@ summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-item
     <div class="row"><button class="btn pri" id="sPrev">👁 முன்னோட்டம் பார்</button></div></div>
   <div class="card"><h2>4 · Video + Publish</h2>
     <div class="row"><button class="btn pri" id="sVid">🎬 Video உருவாக்கு</button><button class="btn pri" id="sPub">📤 Publish (தேதி + போஸ்டர்)</button></div><div id="sSt4" class="mut">ஒரு நாளைக்கு ஒரு பகுதி (video) மட்டும் வெளியாகும்.</div></div>
+  <div class="card" id="instCard" hidden><div class="row"><button class="btn pri" id="instBtn">📲 App ஆக நிறுவு (home screen)</button></div></div>
   <div class="card"><label class="row" style="gap:8px"><input type="checkbox" id="sAdv"> 🔧 முழு படிகள் + சரிபார்ப்பு (தேவையானால் மட்டும்)</label></div>
 </section>
 <section class="step" id="st1">
@@ -1366,6 +1368,18 @@ function hgRender(){const A=hookAll();$('#hgTitle').textContent=`📚 Hook க�
 setTimeout(hgRender,800);
 $('#hgSave').onclick=async()=>{const L=$('#hgAdd').value.split('\n').map(x=>x.trim()).filter(Boolean);for(const l of L){const p=l.split('|');if(p.length<2)continue;HCUSTOM.push({cat:p[0].trim(),text:p.slice(1).join('|').trim()})}await kset('hookCustom',HCUSTOM);$('#hgAdd').value='';hgRender();toast('✓ சேர்க்கப்பட்டது')};
 $('#hgReset').onclick=async()=>{HUSED=[];await kset('hookUsed',HUSED);toast('✓ மீட்டமைக்கப்பட்டது')};
+
+/* install as an app + keys are asked only once */
+let INSTP=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;$('#instCard').hidden=false});
+$('#instBtn').onclick=async()=>{if(!INSTP)return;INSTP.prompt();try{await INSTP.userChoice}catch(e){}INSTP=null;$('#instCard').hidden=true};
+window.addEventListener('appinstalled',()=>{$('#instCard').hidden=true});
+async function keyRows(force){const g=!!$('#ttsKey').value,px=!!(await kget('pixkey')),d=$('#sKeyDone');
+ const need=[];if(!g)need.push('sKey');if(!px)need.push('sPix');
+ $('#sKey').hidden=g&&!force;$('#sPix').hidden=px&&!force;$('#sKeyRow').hidden=(g&&px&&!force);$$('#sKeyRow ~ .row').forEach(()=>{});
+ d.hidden=!(g||px)||force;d.textContent='';if(!d.hidden){d.append(`🔑 Gemini key ${g?'✓':'✗'} · Pixabay key ${px?'✓':'(இல்லை)'} `,el('button',{class:'btn',on:{click:()=>keyRows(true)}},'மாற்று / சேர்'))}}
+$('#sKey').addEventListener('change',async()=>{const k=$('#sKey').value.trim();if(!k)return;$('#ttsKey').value=k;await $('#ttsSave').onclick();$('#sKey').value='';keyRows()});
+$('#sPix').addEventListener('change',async()=>{const k=$('#sPix').value.trim();if(!k)return;await kset('pixkey',k);$('#sPix').value='';toast('✓ Pixabay key சேமிக்கப்பட்டது');keyRows()});
+setTimeout(()=>keyRows(),1500);setTimeout(()=>keyRows(),4000);
 /* ---------- simple home ---------- */
 function goHome(){$$('.step').forEach(x=>x.classList.toggle('on',x.id==='stS'));$('#partBar').hidden=true;$('#homeBar').hidden=true;renderSimple();window.scrollTo(0,0)}
 function renderSimple(){const S=CUR.S,st=$('#sSt1');if(!S){st.textContent='';return}
@@ -1398,7 +1412,7 @@ $('#sAudio').onclick=async()=>{const st=$('#sSt2'),b=$('#sAudio');if(!CUR.S){st.
  b.disabled=true;try{st.textContent='ஓதல் குரல் பெறுகிறது…';await ensureQariAll();
   const k=$('#sKey').value.trim();if(k)$('#ttsKey').value=k;if(!$('#ttsKey').value){st.textContent='Gemini API key போடுங்கள்';return}
   st.textContent='தமிழ் குரல் உருவாக்குகிறது… (திரையை அணைக்காதீர்கள்)';await $('#ttsAll').onclick();
-  const pv=$('#sPix').value.trim();if(pv){await kset('pixkey',pv);$('#sPix').value=''}const r=await autoImages(m=>{st.textContent=m});FLOW.imgSkip=true;await saveFlow();$('#sKey').value='';await loadImgs(CUR.P);st.textContent=`✓ குரல் தயார் · படங்கள்: ${r.n} சேர்ந்தன`+(r.miss?` · ${r.miss} கிடைக்கவில்லை (app காட்சி வரும்)`:'')+'. அடுத்து: முன்னோட்டம்.'}catch(e){st.textContent='பிழை: '+e.message}finally{b.disabled=false}};
+  const pv=$('#sPix').value.trim();if(pv){await kset('pixkey',pv);$('#sPix').value=''}const r=await autoImages(m=>{st.textContent=m});FLOW.imgSkip=true;await saveFlow();$('#sKey').value='';keyRows();await loadImgs(CUR.P);st.textContent=`✓ குரல் தயார் · படங்கள்: ${r.n} சேர்ந்தன`+(r.miss?` · ${r.miss} கிடைக்கவில்லை (app காட்சி வரும்)`:'')+'. அடுத்து: முன்னோட்டம்.'}catch(e){st.textContent='பிழை: '+e.message}finally{b.disabled=false}};
 $('#sPrev').onclick=async()=>{if(!CUR.S)return toast('முதலில் script');$('#homeBar').hidden=false;await goStep(6);$('#homeBar').hidden=false};
 $('#sVid').onclick=async()=>{if(!CUR.S)return toast('முதலில் script');await goStep(7);$('#homeBar').hidden=false;$('#exAll').click()};
 $('#sPub').onclick=async()=>{if(!CUR.S)return toast('முதலில் script');await goStep(8);$('#homeBar').hidden=false};
@@ -1407,7 +1421,7 @@ $('#sPub').onclick=async()=>{if(!CUR.S)return toast('முதலில் scrip
  {const mo=$('#moodOn');const mv=await kget('mood');if(mv!=null)MOOD_ON=mv;mo.checked=MOOD_ON;mo.onchange=async()=>{MOOD_ON=mo.checked;await kset('mood',MOOD_ON);renderChunks();toast('📋 Style-ஐ AI Studio-வில் மீண்டும் paste செய்யுங்கள்')}}
  sel.onchange=async()=>{QARI_ID=sel.value;await kset('qari',QARI_ID);toast('📋 Style-ஐ AI Studio-வில் மீண்டும் paste செய்யுங்கள்');$('#qariSt').className='mut';$('#qariSt').textContent=QARI_ID==='ai'?'AI குரல்: ஆயத்துகளும் AI Studio பட்டியலில் வரும் (📋 Style-இல் தஜ்வீத் விதிகள் உள்ளன).':'⬇ ஓதலைப் பெறுகிறது…';renderChunks();refreshFlow()}}await ttsInit();$('#lnYt').value=LINKS.yt||'';$('#lnFb').value=LINKS.fb||'';if(GH){$('#ghOwner').value=GH.owner;$('#ghRepo').value=GH.repo}const th=await kget('theme');if(th!=null){THEME_SEL=th;$('#themeSel').value=th}const b=await kget('brand');if(b)BRAND=b;await fillSaved();
  const list=(await kget('serList'))||[];let rs=null;try{rs=sessionStorage.getItem('resume')}catch(e){}if(rs&&list[0])await openSeries(list[0]);await loadFlow();goHome();draw(0)})();
-if(location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)&&'serviceWorker' in navigator){try{navigator.serviceWorker.getRegistrations().then(a=>a.forEach(r=>r.unregister()))}catch(e){}}
+if(location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)&&'serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 document.fonts&&document.fonts.ready.then(()=>draw(PL.t));
 window.TS={moveImg:(...a)=>moveImg(...a),MOVES,squareCard:(...a)=>squareCard(...a),statusClip:(...a)=>statusClip(...a),pinText:(...a)=>pinText(...a),parse,ingest,openSeries,CUR,frame,build,loadQuranText,importChunk,chunkPlan,drawScene,SCENE_IDS,drawBg,putImg};
 }
