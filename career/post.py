@@ -46,6 +46,8 @@ def main():
                     row.update(state="scheduled", publish_at=when.isoformat())
                 except Exception as e:  # noqa: BLE001
                     row.update(state="failed", why=str(e)[:400].replace(fb["page_token"], "***"))
+        if row["state"] == "failed" and "HTTP 429" in row.get("why", ""):
+            row["state"] = "waiting"  # the free voices of the day are used up: it is made on the next run
         if row["state"] != "waiting":
             log.append(row)
         print(row["state"], row["id"], row.get("publish_at", ""), row.get("why", ""))

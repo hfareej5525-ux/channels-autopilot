@@ -1,12 +1,1 @@
-[
- {
-  "id": "2026-12-31-opportunity-stipendium-hungaricum",
-  "kind": "opportunity",
-  "title": "Stipendium Hungaricum scholarship 2027/28 (Hungary)",
-  "source_url": "https://www.mohe.gov.lk/images/pdf/hungrian_UG.pdf",
-  "closing": "2027-01-15",
-  "at": "2026-12-30T19:16:22.771Z",
-  "state": "failed",
-  "why": "Gemini: gemini-2.5-flash-preview-tts HTTP 429: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exce"
- }
-]
+[]
