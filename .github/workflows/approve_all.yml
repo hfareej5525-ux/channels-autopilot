@@ -1,0 +1,39 @@
+name: 2b Approve all waiting videos
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+jobs:
+  all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q google-api-python-client google-auth requests
+      - name: Approve every open autopilot issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YT_TOKEN_3_EDUCATION: ${{ secrets.YT_TOKEN_3_EDUCATION }}
+          YT_TOKEN_2_WHAT_IF: ${{ secrets.YT_TOKEN_2_WHAT_IF }}
+          FB_3_EDUCATION: ${{ secrets.FB_3_EDUCATION }}
+          FB_2_WHAT_IF: ${{ secrets.FB_2_WHAT_IF }}
+        run: |
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          for N in $(gh issue list --label autopilot --state open --json number --jq '.[].number' | sort -n); do
+            echo "== issue $N"
+            RUN=$(gh issue view $N --json body --jq .body | grep -o 'autopilot run=[0-9]*' | head -1 | cut -d= -f2)
+            rm -rf out; mkdir out
+            if ! gh run download "$RUN" -n "batch-$RUN" -D out 2>/dev/null; then
+              gh issue comment $N --body "⚠ Videos expired (older than 7 days) — cannot schedule."; gh issue close $N; continue
+            fi
+            python autopilot/publish.py decide out "/approve" > result.md || true
+            git add autopilot/slots.json; git commit -qm "autopilot: schedule" || true
+            git pull -q --rebase || true; git push -q || true
+            gh issue comment $N --body-file result.md
+            if ! grep -q "⚠" result.md; then gh issue close $N; fi
+          done
