@@ -89,3 +89,21 @@ const w=wide(L().label,38)+70;
 h+=para(540,1528,V.source_line,920,34,1,{f:C.soft,w:600}).svg+T(540,1608,28,'அறிவிப்பை வாசித்த பிறகே விண்ணப்பியுங்கள். AI குரல்.',{f:C.soft,w:500,o:.8});
 h+=R(80,1690,920,10,5,C.line)+R(80,1690,920*cl(T0/total()),10,5,L().c);
 document.getElementById('s').innerHTML=`<rect width="1080" height="1920" fill="${C.bg}"/>${decor(T0)}<clipPath id="lg"><circle cx="92" cy="182" r="44"/></clipPath><image href="logo.svg" x="48" y="138" width="88" height="88" clip-path="url(#lg)"/>`+T(154,196,42,'Career Guider',{a:'start'})+R(1032-w,142,w,80,40,L().c)+T(1032-w/2,195,38,L().label,{f:L().d})+h};
+
+// ---------- poster: one notice on a 1080 x 1350 picture ----------
+window.poster=()=>{const s=V.card,c=L().c,d=L().d,dark=!TH.light,X=60,W=960,rows=s.rows;let o='',y=170;
+const ic=(x,y,k,a=c,b=d)=>G(x,y,k,TOP()(a,b)),nw=VAR===2?W-100:W-300,n=fit(s.t,nw,76,3,800,40),nh=n.z*1.26,w=s.who?fit(s.who,nw,40,2,600,28):{out:[],z:0},wh=w.z*1.3,H=Math.max(VAR===2?0:230,80+n.out.length*nh+w.out.length*wh+(w.out.length?16:0));
+const words=(x,a,f1,f2)=>{const y0=y+(H-n.out.length*nh-w.out.length*wh-(w.out.length?16:0))/2;return n.out.map((l,i)=>T(x,y0+n.z*.9+i*nh,n.z,esc(l),{a,f:f1,w:800})).join('')+w.out.map((l,i)=>T(x,y0+16+n.out.length*nh+w.z*.9+i*wh,w.z,esc(l),{a,f:f2,w:600})).join('')};
+if(VAR===0)o+=R(X,y,W,H,36,c)+words(X+44,'start',d,d)+`<circle cx="${X+W-130}" cy="${y+H/2}" r="98" fill="${d}" opacity=".14"/>`+ic(X+W-130,y+H/2,.5,d,c);
+else if(VAR===1)o+=R(X,y,W,H,36,'#fff')+R(X,y,210,H,36,c)+R(X+170,y,40,H,0,c)+ic(X+105,y+H/2,.5,d,c)+words(X+250,'start',C.ink,'#51608f');
+else o+=words(540,'middle',C.w,C.soft)+R(540-90,y+H+4,180,10,5,c);
+y+=H+(VAR===2?44:30);
+const room=1350-y-470,rh=Math.min(104,Math.max(76,(room-rows.length*14)/Math.max(1,rows.length)));
+rows.forEach(r=>{const v=fit(r[1],590,42,2,700,26),h=Math.max(rh,v.out.length*v.z*1.25+26);o+=R(X,y,W,h,20,'#fff',dark?'':`stroke="${C.line}" stroke-width="3"`)+T(X+34,y+h/2+13,36,esc(r[0]),{a:'start',f:'#51608f',w:600})+v.out.map((l,i)=>T(X+W-34,y+h/2-(v.out.length*v.z*1.25)/2+v.z*.95+i*v.z*1.25,v.z,esc(l),{a:'end',f:C.ink,w:700})).join('');y+=h+14});
+y=Math.max(y+8,Math.min(y+60,900));
+o+=R(X,y,W,136,28,'#dc2626')+T(X+34,y+62,38,'கடைசி நாள்',{a:'start',f:'#fff',w:700})+T(X+34,y+110,32,esc(s.left),{a:'start',f:'#fee2e2',w:600})+T(X+W-34,y+92,66,esc(s.date),{a:'end',f:'#fff',w:800});y+=154;
+const f=s.ok?'#4ade80':'#fcd34d',k=s.ok?'#06281a':'#422006';o+=R(X,y,W,66,33,f)+T(540,y+44,31,esc(s.ok?'✓ நிறுவனத்தின் சொந்தப் பக்கத்தில் உறுதிப்படுத்தப்பட்டது':'! உறுதிப்படுத்தப்படாதது. Official website ஐப் பாருங்கள்'),{f:k,w:700});
+o+=R(X,1168,150,150,16,'#fff')+`<image href="qr.svg" x="${X+9}" y="1177" width="132" height="132"/>`+T(X+176,1222,42,'careerguider.pages.dev',{a:'start',f:dark?C.y:c,w:800})+T(X+176,1270,31,'முழு விவரமும் link உம் website இல்',{a:'start',f:C.w,w:600})+T(X+176,1308,26,'யாருக்கும் பணம் கொடுக்க வேண்டாம்',{a:'start',f:C.soft,w:600})+T(1020,1308,28,`${V.no} / ${V.of}`,{a:'end',f:C.soft,w:700});
+const lw=wide(L().label,36)+64;
+document.getElementById('s').innerHTML=`<rect width="1080" height="1350" fill="${C.bg}"/>${decor(3)}<clipPath id="lg"><circle cx="104" cy="92" r="44"/></clipPath><image href="logo.svg" x="60" y="48" width="88" height="88" clip-path="url(#lg)"/>`+T(166,90,42,'Career Guider',{a:'start'})+T(166,126,27,esc(V.day),{a:'start',f:C.soft,w:600})+R(1020-lw,56,lw,74,37,c)+T(1020-lw/2,105,36,L().label,{f:d})+o;
+return y+66};

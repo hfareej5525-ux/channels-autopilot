@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "autopilot"))
-from publish import TZ, fb_conf, fb_upload  # noqa: E402
+from publish import GRAPH, TZ, fb_conf, fb_upload  # noqa: E402
+import requests  # noqa: E402
 
 CFG = json.loads((ROOT / "career/config.json").read_text(encoding="utf-8"))
 LOG = ROOT / "career/log.json"
@@ -38,10 +39,34 @@ def fixed(at, log, now):
     return d
 
 
+def album(fb, q, when):
+    """Posters of one set as one scheduled post with several pictures."""
+    page, tok, ids = fb["page_id"], fb["page_token"], []
+    for x in q["files"]:
+        with open(ROOT / "out" / x["file"], "rb") as fh:
+            r = requests.post(f"{GRAPH}/{page}/photos", files={"source": (x["file"], fh)},
+                              data={"published": "false", "temporary": "true", "caption": x["caption"], "access_token": tok}, timeout=180).json()
+        if "id" not in r:
+            raise RuntimeError(f"poster upload failed: {r}")
+        ids.append(r["id"])
+    data = {"message": q["caption"], "published": "false", "unpublished_content_type": "SCHEDULED",
+            "scheduled_publish_time": int(when.timestamp()), "access_token": tok}
+    data.update({f"attached_media[{i}]": json.dumps({"media_fbid": x}) for i, x in enumerate(ids)})
+    r = requests.post(f"{GRAPH}/{page}/feed", data=data, timeout=120).json()
+    if "id" not in r:
+        raise RuntimeError(f"poster post failed: {r}")
+    return r["id"]
+
+
+def rows(name):
+    p = ROOT / "out" / name
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
+
+
 def main():
     log = json.loads(LOG.read_text(encoding="utf-8"))
     fb = fb_conf("5_Career_Guider")
-    for row in json.loads((ROOT / "out/report.json").read_text(encoding="utf-8")):
+    for row in rows("report.json") + rows("posters.json"):
         if row["state"] == "made":
             q = json.loads((ROOT / f"out/{row['id']}.json").read_text(encoding="utf-8"))
             now = dt.datetime.now(TZ)
@@ -54,7 +79,7 @@ def main():
             else:
                 try:
                     p = ROOT / f"out/{row['id']}.mp4"
-                    row["facebook_id"] = fb_upload(fb, p, {"facebook": {"type": "reel", "caption": q["article"]}, "youtube": {"title": q["title"]}}, when)
+                    row["facebook_id"] = album(fb, q, when) if q["kind"] == "poster" else fb_upload(fb, p, {"facebook": {"type": "reel", "caption": q["article"]}, "youtube": {"title": q["title"]}}, when)
                     row.update(state="scheduled", publish_at=when.isoformat())
                 except Exception as e:  # noqa: BLE001
                     row.update(state="failed", why=str(e)[:400].replace(fb["page_token"], "***"))

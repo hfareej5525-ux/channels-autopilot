@@ -7,7 +7,7 @@ on:
     - cron: '25 8 * * *'    # 13:55: what is missing, after the free voices of the day are renewed
   workflow_dispatch:
     inputs:
-      kinds: { description: 'closing job education opportunity (empty: all)', default: '' }
+      kinds: { description: 'closing job education opportunity (empty: all, and the posters)', default: '' }
       mode: { description: 'post = schedule on Facebook, test = only make, plan = only choose', default: 'plan' }
 permissions:
   contents: write
@@ -25,6 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Install tools
+        id: tools
         run: |
           again() { for i in 1 2 3; do timeout 240 "$@" && return 0; echo "again: $*"; sleep 10; done; return 1; }
           again npm install --no-audit --no-fund --ignore-scripts
@@ -38,8 +39,12 @@ jobs:
         run: |
           [[ "$KINDS" =~ ^[a-z\ ]*$ ]] || exit 1
           node career/daily.mjs $([ "$MODE" = plan ] && echo --dry) $KINDS
+      - name: Posters (all other jobs, in sets)
+        if: always() && steps.tools.outcome == 'success' && inputs.kinds == ''
+        env: { MODE: "${{ inputs.mode || 'post' }}" }
+        run: node career/posters.mjs $([ "$MODE" = plan ] && echo --dry)
       - name: Schedule on Facebook
-        if: (inputs.mode || 'post') == 'post'
+        if: always() && steps.tools.outcome == 'success' && (inputs.mode || 'post') == 'post'
         env:
           FB_5_CAREER_GUIDER: ${{ secrets.FB_5_CAREER_GUIDER }}
         run: python career/post.py
@@ -56,7 +61,7 @@ jobs:
       - name: Copies to look at (branch career-videos, only the newest run)
         if: always() && hashFiles('out/*.json') != ''
         run: |
-          D=$(mktemp -d); cp out/*.mp4 out/*.json "$D" 2>/dev/null || true; cd "$D"; git init -q -b career-videos
+          D=$(mktemp -d); cp out/*.mp4 out/*.json out/auto*.jpg "$D" 2>/dev/null || true; cd "$D"; git init -q -b career-videos
           git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
           git add -A; git commit -q -m "newest Career Guider videos"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" career-videos

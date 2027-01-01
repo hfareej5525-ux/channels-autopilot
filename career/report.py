@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPO, TITLE = os.environ["GITHUB_REPOSITORY"], "Career Guider daily report"
 RUN = f"https://github.com/{REPO}/actions/runs/{os.environ.get('GITHUB_RUN_ID', '')}"
-NAME = {"closing": "நாளையோடு முடிபவை", "job": "வேலைவாய்ப்பு", "education": "கல்வி", "opportunity": "வாய்ப்புகள்"}
+NAME = {"closing": "நாளையோடு முடிபவை", "job": "வேலைவாய்ப்பு", "education": "கல்வி", "opportunity": "வாய்ப்புகள்", "poster": "போஸ்டர்கள்"}
 
 
 def gh(*a):
@@ -25,13 +25,13 @@ def rd(p, d):
 def main():
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5.5)).date().isoformat()
     log = [x for x in rd("career/log.json", []) if x.get("id", "").startswith(f"auto-{today}")]
-    done = {x["kind"]: x for x in log if x["state"] == "scheduled"}
-    new = {x["id"] for x in rd("out/report.json", [])}
-    wait = [x for x in rd("out/report.json", []) if x["id"] not in {y["id"] for y in done.values()}]
+    done = {x["id"]: x for x in log if x["state"] == "scheduled"}
+    new = {x["id"] for x in (rd("out/report.json", []) + rd("out/posters.json", []))}
+    wait = [x for x in (rd("out/report.json", []) + rd("out/posters.json", [])) if x["id"] not in {y["id"] for y in done.values()}]
     notes, lines = rd("out/notes.json", []), []
-    for k, x in done.items():
+    for x in done.values():
         un = sum(e["status"] != "official" for e in x.get("entries", []))
-        lines.append(f"- ✅ **{NAME[k]}** {x['publish_at'][11:16]}: " + "; ".join(e["name"] for e in x.get("entries", [])) + (f" ({un} உறுதிப்படுத்தப்படாதவை)" if un else ""))
+        lines.append(f"- ✅ **{NAME[x['kind']]}** {x['publish_at'][11:16]}: " + "; ".join(e["name"] for e in x.get("entries", [])) + (f" ({un} உறுதிப்படுத்தப்படாதவை)" if un else ""))
     lines += [f"- ❌ **{NAME.get(x['kind'], x['kind'])}**: {x.get('why', '')[:300]}" for x in wait]
     lines += [f"- ➖ {n}" for n in notes]
     broken = os.environ.get("JOB_STATUS") != "success"
