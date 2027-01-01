@@ -7,7 +7,7 @@ const log = readLog(), report = [], notes = [];
 async function load(name) { const d = process.env.DATA_DIR; if (d) return JSON.parse(fs.readFileSync(`${d}/${name}`, 'utf8')); let why; for (let i = 0; i < 4; i++) { try { const r = await fetch(`${CFG.site}/data/${name}`, { signal: AbortSignal.timeout(30000), headers: { 'cache-control': 'no-cache' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } catch (e) { why = e.message; await new Promise(r => setTimeout(r, 8000 * (i + 1))); } } throw new Error(`website list ${name}: ${why}`); }
 const data = await load('opportunities.json'), facts = (await load('facts.json').catch(() => ({ items: {} }))).items || {};
 if (!Array.isArray(data.items) || data.items.length < 20) throw new Error('the website list is empty or broken'); if (data.updated < plus(-4)) throw new Error(`the website list is old (${data.updated})`);
-const all = choose(data, facts, today), used = (o, days) => log.some(r => r.auto && r.kind === o.kind && r.state === 'scheduled' && r.at > plus(-days) && (r.entries || []).some(x => o.ids.includes(x.id)));
+const all = choose(data, facts, today), used = (o, days) => log.some(r => r.kind === o.kind && r.state === 'scheduled' && r.at > plus(-days) && (r.entries || []).some(x => o.ids.includes(x.id)));
 const speakable = s => s.replace(/\([^)]*\)/g, ' ').replace(/\bMSO\b/g, 'Management Service Officer').replace(/\bKKS\b/g, 'K K S').replace(/&/g, ' and ').replace(/\//g, ' ').replace(/[–-]/g, ', ').replace(/[.…:;!?]/g, '').replace(/\s*,[\s,]*/g, ', ').replace(/\s+/g, ' ').replace(/^[, ]+|[, ]+$/g, '');
 const days = d => { const n = Math.round((Date.parse(d) - Date.parse(today)) / DAY); return n === 1 ? 'நாளை' : `இன்னும் ${n} நாள்`; };
 const entry = o => { const n = named(o); return { id: o.id, ids: o.ids, name: n.name, who: n.who, more: n.more, closing: o.deadline, status: o.status, source_url: o.link, evidence: o.evidence || '', kind: o.kind, o }; };
@@ -29,6 +29,7 @@ async function plan(slot) {
 }
 for (const slot of (only.length ? only : ['closing', 'job', 'education', 'opportunity'])) {
   const id = `auto-${today}-${slot}`, before = log.filter(x => x.id === id); if (!dry && (before.some(x => x.state === 'scheduled') || before.length > 2)) { console.log('done already', id); continue; }
+  if (!dry && log.some(x => !x.auto && x.state === 'scheduled' && x.publish_at?.slice(0, 16) === `${today}T${CFG.daily[slot]}`)) { console.log('a hand-made video has this time', id); continue; }
   const row = { id, auto: true, kind: slot, at: new Date().toISOString() };
   try {
     const q = await plan(slot); if (!q) { notes.push(`${slot}: no suitable notice today`); console.log('–', id, 'nothing suitable'); continue; }
