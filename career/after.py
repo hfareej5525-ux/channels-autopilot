@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CFG = json.loads((ROOT / "career/config.json").read_text(encoding="utf-8"))
 LOG, TZ = ROOT / "career/log.json", dt.timezone(dt.timedelta(hours=5.5))
 LINKS = CFG["links"]
-NAME = {"closing": "நாளையோடு முடிபவை", "job": "வேலைவாய்ப்பு", "education": "கல்வி வாய்ப்பு", "opportunity": "புதிய வாய்ப்பு", "map": "Career Map", "poster": "வேலைவாய்ப்பு"}
+NAME = {"closing": "நாளையோடு முடிபவை", "job": "வேலைவாய்ப்பு", "education": "கல்வி வாய்ப்பு", "opportunity": "புதிய வாய்ப்பு", "map": "Career Map", "poster": "வேலைவாய்ப்பு", "course": "திறன் பாடநெறிகள்"}
 CALL = {"youtube": "▶️ YouTube", "facebook": "📘 Facebook", "whatsapp": "💬 WhatsApp channel", "instagram": "📸 Instagram", "tiktok": "🎵 TikTok"}
 
 
@@ -41,7 +41,7 @@ def text(row):
 
 def fb_link(row):
     i = row["facebook_id"]
-    return f"https://www.facebook.com/{i}" if row["kind"] == "poster" else f"https://www.facebook.com/reel/{i}"
+    return f"https://www.facebook.com/{i}" if row["kind"] in ("poster", "course") else f"https://www.facebook.com/reel/{i}"
 
 
 # ---------------- phone ----------------
@@ -142,7 +142,7 @@ def main():
         except (RuntimeError, requests.RequestException) as e:
             bad += 1
             print("::warning::", row["id"], str(e)[:200])
-    vids = [(x, ROOT / f"out/{x['id']}.mp4") for x in fresh if x["kind"] != "poster"]
+    vids = [(x, ROOT / f"out/{x['id']}.mp4") for x in fresh if x["kind"] not in ("poster", "course")]
     vids = [(x, p) for x, p in vids if p.exists()]
     if key and vids:
         try:

@@ -80,7 +80,7 @@ def rows(name):
 def main():
     log = json.loads(LOG.read_text(encoding="utf-8"))
     fb = fb_conf("5_Career_Guider")
-    for row in rows("report.json") + rows("posters.json") + rows("stories.json"):
+    for row in rows("report.json") + rows("posters.json") + rows("stories.json") + rows("courses.json"):
         if row["state"] == "made":
             q = json.loads((ROOT / f"out/{row['id']}.json").read_text(encoding="utf-8"))
             now = dt.datetime.now(TZ)
@@ -93,7 +93,7 @@ def main():
             else:
                 try:
                     p = ROOT / f"out/{row['id']}.mp4"
-                    row["facebook_id"] = story(fb, q) if q["kind"] == "story" else album(fb, q, when) if q["kind"] == "poster" else fb_upload(fb, p, {"facebook": {"type": "reel", "caption": q["article"] + promo("facebook")}, "youtube": {"title": q["title"]}}, when)
+                    row["facebook_id"] = story(fb, q) if q["kind"] == "story" else album(fb, q, when) if q["kind"] in ("poster", "course") else fb_upload(fb, p, {"facebook": {"type": "reel", "caption": q["article"] + promo("facebook")}, "youtube": {"title": q["title"]}}, when)
                     row.update(state="scheduled", publish_at=when.isoformat())
                 except Exception as e:  # noqa: BLE001
                     row.update(state="failed", why=str(e)[:400].replace(fb["page_token"], "***"))

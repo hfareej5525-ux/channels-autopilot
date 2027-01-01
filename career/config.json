@@ -58,7 +58,8 @@
    "job",
    "education",
    "opportunity",
-   "map"
+   "map",
+   "course"
   ],
   "poster_times": [
    "09:00",
@@ -72,5 +73,9 @@
    "instagram",
    "youtube"
   ]
+ },
+ "courses": {
+  "time": "15:00",
+  "per_post": 3
  }
 }
