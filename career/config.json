@@ -41,5 +41,8 @@
   ],
   "per_set": 3,
   "min_days": 2
+ },
+ "stories": {
+  "per_week": 14
  }
 }

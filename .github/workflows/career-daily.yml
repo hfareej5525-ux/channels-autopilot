@@ -51,6 +51,10 @@ jobs:
         if: always() && steps.tools.outcome == 'success' && inputs.kinds == ''
         env: { MODE: "${{ inputs.mode || 'post' }}" }
         run: node career/posters.mjs $([ "$MODE" = plan ] && echo --dry)
+      - name: Stories (the jobs that close soonest)
+        if: always() && steps.tools.outcome == 'success' && inputs.kinds == ''
+        env: { MODE: "${{ inputs.mode || 'post' }}" }
+        run: node career/posters.mjs --story $([ "$MODE" = plan ] && echo --dry)
       - name: Schedule on Facebook
         if: always() && steps.tools.outcome == 'success' && (inputs.mode || 'post') == 'post'
         env:

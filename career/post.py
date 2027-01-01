@@ -58,6 +58,19 @@ def album(fb, q, when):
     return r["id"]
 
 
+def story(fb, q):
+    """One picture as a story of the page. Goes out at once: Facebook has no time for stories."""
+    page, tok, x = fb["page_id"], fb["page_token"], q["files"][0]
+    with open(ROOT / "out" / x["file"], "rb") as fh:
+        r = requests.post(f"{GRAPH}/{page}/photos", files={"source": (x["file"], fh)}, data={"published": "false", "access_token": tok}, timeout=180).json()
+    if "id" not in r:
+        raise RuntimeError(f"story picture failed: {r}")
+    r = requests.post(f"{GRAPH}/{page}/photo_stories", data={"photo_id": r["id"], "access_token": tok}, timeout=120).json()
+    if not r.get("success"):
+        raise RuntimeError(f"story failed: {r}")
+    return r.get("post_id", "")
+
+
 def rows(name):
     p = ROOT / "out" / name
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
@@ -66,11 +79,11 @@ def rows(name):
 def main():
     log = json.loads(LOG.read_text(encoding="utf-8"))
     fb = fb_conf("5_Career_Guider")
-    for row in rows("report.json") + rows("posters.json"):
+    for row in rows("report.json") + rows("posters.json") + rows("stories.json"):
         if row["state"] == "made":
             q = json.loads((ROOT / f"out/{row['id']}.json").read_text(encoding="utf-8"))
             now = dt.datetime.now(TZ)
-            when = fixed(q["at"], log, now) if q.get("auto") else slot("roundup" if q.get("entries") else q["kind"], log, now)
+            when = now.replace(microsecond=0) if q["kind"] == "story" else fixed(q["at"], log, now) if q.get("auto") else slot("roundup" if q.get("entries") else q["kind"], log, now)
             closes = dt.datetime.fromisoformat(q["closing"] + "T23:59:59+05:30")
             if not CFG["auto_post"] or not fb:
                 row.update(state="waiting", why="auto_post is off" if fb else "FB_5_CAREER_GUIDER secret is missing")
@@ -79,7 +92,7 @@ def main():
             else:
                 try:
                     p = ROOT / f"out/{row['id']}.mp4"
-                    row["facebook_id"] = album(fb, q, when) if q["kind"] == "poster" else fb_upload(fb, p, {"facebook": {"type": "reel", "caption": q["article"]}, "youtube": {"title": q["title"]}}, when)
+                    row["facebook_id"] = story(fb, q) if q["kind"] == "story" else album(fb, q, when) if q["kind"] == "poster" else fb_upload(fb, p, {"facebook": {"type": "reel", "caption": q["article"]}, "youtube": {"title": q["title"]}}, when)
                     row.update(state="scheduled", publish_at=when.isoformat())
                 except Exception as e:  # noqa: BLE001
                     row.update(state="failed", why=str(e)[:400].replace(fb["page_token"], "***"))
