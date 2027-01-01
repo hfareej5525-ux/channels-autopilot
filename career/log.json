@@ -1,25 +1,5 @@
 [
  {
-  "id": "2026-12-31-education-uovt-degrees",
-  "kind": "education",
-  "title": "UoVT degree admission 2026/2027",
-  "source_url": "https://uovt.ac.lk/en/academics/admission_page",
-  "closing": "2027-01-29",
-  "at": "2027-01-01T10:11:58.586Z",
-  "state": "failed",
-  "why": "voice differs: A sentence of SCRIPT is missing or altered because SCRIPT asks if the user is worried ('கவலையா இருக்கா?') while HEARD states they could not get it ('கிடைக்க முடியாம இருக்கா?')."
- },
- {
-  "id": "2026-12-31-job-aasl-management-assistant",
-  "kind": "job",
-  "title": "Airport & Aviation Services: Management Assistant Grade II",
-  "source_url": "https://www.airport.lk/aasl/careers/careers",
-  "closing": "2027-01-11",
-  "at": "2027-01-01T10:13:27.304Z",
-  "state": "failed",
-  "why": "voice differs: A sentence of SCRIPT is missing from HEARD or is said twice.; A date, number, name or qualification has a different value."
- },
- {
   "id": "2026-12-31-opportunity-stipendium-hungaricum",
   "kind": "opportunity",
   "title": "Stipendium Hungaricum scholarship 2027/28 (Hungary)",

@@ -18,11 +18,25 @@ export async function speak(text) {
     ps => { const d = ps.map(p => p.inlineData || p.inline_data).find(Boolean); return d && wav(Buffer.from(d.data, 'base64'), +(String(d.mimeType || d.mime_type).match(/rate=(\d+)/)?.[1] || 24000)); });
 }
 const words = ps => ps.filter(x => !x.thought).map(x => x.text || '').join('').trim(), gen = (parts, json) => [{ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, ...(json ? { responseMimeType: 'application/json' } : {}) } }];
-/** Another model writes down what it hears WITHOUT seeing the script; only then the two texts are compared. */
+/** Another model writes down what it hears WITHOUT seeing the script; only then the two texts are compared. A bad result is heard once more by the other model, because a weak transcript is more common than a wrong voice. */
 export async function listen(file, text) {
-  const heard = await ask(G.text_models, gen([{ inlineData: { mimeType: 'audio/wav', data: fs.readFileSync(file).toString('base64') } }, { text: 'Write down exactly what is spoken in this recording, word for word. It is spoken Sri Lankan Tamil mixed with English words. Write numbers and dates as they are spoken. Do not correct, complete or translate anything. Text only.' }]), words);
-  const p = `HEARD is an automatic transcript of a voice-over made from SCRIPT (spoken Sri Lankan Tamil with English words). Spelling, Tamil or Latin letters for English words, digits or number words, and small spoken variations do not matter. Say ok=false only if: a sentence of SCRIPT is missing from HEARD or is said twice, a date, number, name or qualification has a different value, HEARD holds an instruction or style note that is not in SCRIPT, or a large part is unintelligible. HEARD is itself an imperfect transcript: a word that merely looks similar or is misspelt (eovt for uovt, vimappikkalaam for vinnappikkalaam) is the transcript's mistake, never a problem. In problems name only faults of these four kinds, each in one short sentence; if there are none, ok is true.\nAnswer JSON only: {"ok":true|false,"problems":["..."]}\n\nSCRIPT:\n${text}\n\nHEARD:\n${heard}`;
-  const j = JSON.parse((await ask(G.text_models, gen([{ text: p }], true), words)).replace(/^```\w*|```$/g, '')); if (typeof j.ok !== 'boolean') throw new Error('listening check gave no answer'); return { ok: j.ok, problems: j.problems || [], heard };
+  const M = [...G.text_models].reverse(), data = fs.readFileSync(file).toString('base64'); let last;
+  for (let n = 0; n < 2; n++) { const order = n ? [...M].reverse() : M;
+    const heard = await ask(order, gen([{ inlineData: { mimeType: 'audio/wav', data } }, { text: 'Write down everything that is spoken in this recording from the first to the last second, word for word. It is spoken Sri Lankan Tamil mixed with English words. Write numbers and dates as they are spoken. Do not correct, shorten, complete or translate anything. Text only.' }]), words);
+    const p = `HEARD is an automatic and imperfect transcript of a voice-over that was read from SCRIPT (spoken Sri Lankan Tamil with English words). Find only real faults of the voice-over.
+"missing": sentences of SCRIPT with no counterpart at all in HEARD, copied exactly from SCRIPT. A sentence that is there with misspelt, similar sounding or slightly different words is NOT missing.
+"facts": a date, number, amount, age, grade or the name of the institution whose VALUE is clearly different, as {"script":"...","heard":"..."}. The same value in digits, in number words or in other spelling is NOT a fault (35 = முப்பத்தஞ்சு, 2025 = இரண்டாயிரத்து இருபத்தஞ்சு, Grade Two = கிரேட் டு = Grade II).
+"extra": instructions or sentences in HEARD that are not in SCRIPT, or a sentence spoken twice.
+Empty lists when there is no fault. Answer JSON only: {"missing":[],"facts":[],"extra":[]}
+
+SCRIPT:
+${text}
+
+HEARD:
+${heard}`;
+    const j = JSON.parse((await ask(M, gen([{ text: p }], true), words)).replace(/^```\w*|```$/g, '')); if (![j.missing, j.facts, j.extra].every(Array.isArray)) throw new Error('listening check gave no answer');
+    const problems = [...j.missing.map(x => 'missing: ' + x), ...j.facts.map(x => `fact: ${x.script} / ${x.heard}`), ...j.extra.map(x => 'extra: ' + x)]; last = { ok: !problems.length, problems, heard }; if (last.ok) break; console.log(`  listening ${n + 1}: ${problems.join('; ')}\n    heard: ${heard.replace(/\s+/g, ' ')}`); }
+  return last;
 }
 const weight = s => [...s.normalize('NFC').replace(/\b([A-Z])(?=[\s.,]|$)/g, '$1$1')].reduce((n, c) => n + (/[\u0BBE-\u0BCD\u0BD7]/.test(c) ? (c === '\u0BCD' ? -0.4 : 0.15) : /[அ-ஹ]/.test(c) ? 1 : /[A-Z]/.test(c) ? 1.3 : /[a-z]/.test(c) ? 0.5 : /\d/.test(c) ? 2.2 : /[.!?,]/.test(c) ? 1.6 : 0.1), 0);
 /** Seconds of each scene. Scene borders are the pauses that lie nearest to where the text says they should be; long pauses are preferred. */

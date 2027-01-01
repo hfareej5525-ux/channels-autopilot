@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { CFG, problems, readLog } from './check.mjs'; import { speak, listen, cut } from './voice.mjs'; import { render } from './render.mjs'; import { photo } from './photo.mjs';
 const only = process.argv.slice(2).filter(Boolean), log = readLog(), Q = 'career/queue', OUT = 'out'; fs.mkdirSync(OUT, { recursive: true }); const report = [];
 for (const f of fs.readdirSync(Q).filter(x => x.endsWith('.json')).sort()) {
-  const q = JSON.parse(fs.readFileSync(path.join(Q, f), 'utf8')); if (only.length ? !only.includes(q.id) : log.some(x => x.id === q.id)) continue;
+  const q = JSON.parse(fs.readFileSync(path.join(Q, f), 'utf8')); if (only.length ? !only.includes(q.id) : (log.some(x => x.id === q.id && x.state !== 'failed') || log.filter(x => x.id === q.id).length > 1)) continue; // a failed one gets one more chance on the next run
   const row = { id: q.id, kind: q.kind, title: q.title, source_url: q.source_url, closing: q.closing, ...(q.entries ? { entries: q.entries.map(x => ({ title: x.title, source_url: x.source_url })) } : {}), at: new Date().toISOString() };
   try {
     const p = problems(q, Date.now(), only.length ? [] : log); if (p.length) throw new Error('check: ' + p.join(' | '));
