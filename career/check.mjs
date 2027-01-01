@@ -10,7 +10,7 @@ const T = ['ஜனவரி', 'பெப்ரவரி', 'மார்ச்', 
 const COPIES = /(^|\.)(gazette\.lk|plusinfo\.lk|gkiqmaster\.com|tamilguru\.lk|guruwaraya\.lk|ceylonvacancy\.com|governmentjobs\.lk|itpro\.lk|topjobs\.lk|facebook\.com|wa\.me|t\.me|youtube\.com|blogspot\.com)$/i;
 export const TOPICS = ['plane', 'medical', 'computer', 'train', 'law', 'farm', 'book', 'bank', 'globe', 'gear', 'camera', 'bag', 'cap', 'star', 'clock'];
 const dress = q => [...(q.topic && !TOPICS.includes(q.topic) ? ['topic: one of ' + TOPICS.join(', ')] : []), ...(q.photo && !/^File:.+\.(jpe?g|png)$/i.test(q.photo) ? ['photo: a Wikimedia Commons name, "File:....jpg"'] : [])];
-export function problems(q, now = Date.now(), log = readLog()) { if (q.auto) return [...dress(q), ...automatic(q, now, log)]; return [...dress(q), ...(q.entries ? roundup(q, now, log) : single(q, now, log))]; }
+export function problems(q, now = Date.now(), log = readLog()) { if (q.kind === 'map') return [...dress(q), ...weekly(q, now, log)]; if (q.auto) return [...dress(q), ...automatic(q, now, log)]; return [...dress(q), ...(q.entries ? roundup(q, now, log) : single(q, now, log))]; }
 /** Several notices in one video: every one of them has its own official source, words and closing date. "closing" of the item is the earliest of them. */
 function roundup(q, now, log) {
   const e = [], need = (ok, m) => { if (!ok) e.push(m); }, L = q.entries, a = q.article || '', sc = q.scenes || [];
@@ -31,6 +31,12 @@ function automatic(q, now, log) {
   L.forEach((x, i) => { const n = `entry ${i + 1}: `, c = cards[i] || due[i] || {}; need(/^\d{4}-\d\d-\d\d$/.test(x.closing || '') && x.closing > today, n + 'closing date'); need(x.name?.length > 2 && c.t === x.name, n + 'name'); need(['official', 'unofficial'].includes(x.status), n + 'status'); need(c.ok === (x.status === 'official'), n + 'label on the picture'); let h = ''; try { h = new URL(x.source_url).hostname; } catch { e.push(n + 'link'); }
     if (x.status === 'official') need(!COPIES.test(h) && (x.evidence || '').length > 10, n + 'called confirmed without an official page'); need(a.includes(x.source_url) && dateIn(x.closing, a), n + 'link and date in the description'); if (c.date) need(c.date === `${+x.closing.slice(8)} ${MONTHS[+x.closing.slice(5, 7) - 1][0] + MONTHS[+x.closing.slice(5, 7) - 1].slice(1).toLowerCase()} ${x.closing.slice(0, 4)}`, n + 'date on the picture'); else need(+c.day === +x.closing.slice(8), n + 'day on the picture'); need(say.includes(T[+x.closing.slice(5, 7) - 1]) || q.day_word, n + 'month is not spoken'); });
   if (L.some(x => x.status === 'unofficial')) need(a.includes('உறுதிப்படுத்தப்படாதது') && say.includes('உறுதிப்படுத்தப்படாத'), 'unconfirmed notices must be called so'); need(a.length > 200 && a.length < 6000 && a.includes(CFG.site) && /AI/.test(a), 'description'); return e;
+}
+/** The weekly career map: only steps that exist in the website's career data, and numbers that were counted from its list. */
+function weekly(q, now, log) {
+  const e = [], need = (ok, m) => { if (!ok) e.push(m); }, sc = q.scenes || [], P = sc.filter(s => s.type === 'path'), S = sc.find(s => s.type === 'stats'), a = q.article || '', say = sc.map(s => s.say).join(' ');
+  need(/^map-\d{4}-\d\d-\d\d-[a-z]+$/.test(q.id || ''), 'id'); need(q.checked === day(now), 'must be made today'); need(!log.some(x => x.state === 'scheduled' && x.id === q.id), 'already posted'); need(sc[0]?.type === 'hook' && sc.at(-1)?.type === 'end', 'hook first, end last'); need(P.length >= 2 && P.length <= 3 && P.every(s => s.steps.length >= 3 && s.steps.length <= 6), '2 or 3 ways of 3 to 6 steps');
+  sc.forEach((s, i) => need((s.say || '').trim().length > 8 && !/[\n<>{}]|undefined|null|NaN|https?:/.test(s.say), `scene ${i + 1}: say`)); P.forEach((s, i) => need(s.steps.every(x => a.includes(x)), `way ${i + 1} is not in the description`)); if (S) need(S.rows.every(r => r[0] > 0 && say.includes(String(r[0])) && a.includes(String(r[0]))), 'numbers'); need(a.length > 200 && a.length < 6000 && a.includes(CFG.site) && /AI/.test(a), 'description'); return e;
 }
 const dateIn = (c, a) => { const [y, m, d] = c.split('-').map(Number); return new RegExp(`(^|\\D)0?${d}\\s*(${MONTHS[m - 1]}|${T[m - 1]})\\s*${y}`, 'i').test(a); };
 function single(q, now, log) {

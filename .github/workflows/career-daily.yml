@@ -32,6 +32,7 @@ jobs:
           command -v ffmpeg && command -v pdftotext || { again sudo apt-get update -qq; again sudo apt-get install -y -qq ffmpeg poppler-utils; }
           again pip install -q requests
       - name: Choose, speak, draw
+        if: inputs.kinds != 'map'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_CAREER || secrets.GEMINI_API_KEY }}
           KINDS: ${{ inputs.kinds }}
@@ -39,6 +40,13 @@ jobs:
         run: |
           [[ "$KINDS" =~ ^[a-z\ ]*$ ]] || exit 1
           node career/daily.mjs $([ "$MODE" = plan ] && echo --dry) $KINDS
+      - name: Career map (Sundays)
+        if: always() && steps.tools.outcome == 'success' && (inputs.kinds == '' || inputs.kinds == 'map')
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_CAREER || secrets.GEMINI_API_KEY }}
+          MODE: ${{ inputs.mode || 'post' }}
+          KINDS: ${{ inputs.kinds }}
+        run: node career/weekly.mjs $([ "$MODE" = plan ] && echo --dry) $([ "$KINDS" = map ] && echo --now)
       - name: Posters (all other jobs, in sets)
         if: always() && steps.tools.outcome == 'success' && inputs.kinds == ''
         env: { MODE: "${{ inputs.mode || 'post' }}" }
