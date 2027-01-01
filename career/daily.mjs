@@ -1,6 +1,6 @@
 // The four daily videos, made without Claude or any writing AI.   node career/daily.mjs [--dry] [job education opportunity closing]
 // website list -> rules (select.mjs) -> official page looked up -> fixed sentences (words.mjs) -> checks -> Google voice -> listening check -> video -> post.py
-import fs from 'node:fs'; import { CFG, TOPICS, problems, readLog } from './check.mjs'; import { choose, confirm, named, levelOf, topicOf, host, clean } from './select.mjs'; import * as W from './words.mjs';
+import fs from 'node:fs'; import { CFG, TOPICS, problems, readLog } from './check.mjs'; import { COPIES, choose, confirm, named, levelOf, topicOf, host, clean } from './select.mjs'; import * as W from './words.mjs';
 const arg = process.argv.slice(2), dry = arg.includes('--dry'), only = arg.filter(x => !x.startsWith('-')), OUT = 'out', DAY = 864e5; fs.mkdirSync(OUT, { recursive: true });
 const today = process.env.TODAY || new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10), plus = n => new Date(Date.parse(today) + n * DAY).toISOString().slice(0, 10), nth = Math.round(Date.parse(today) / DAY), pick = (l, k = 0) => l[(nth + k) % l.length];
 const log = readLog(), report = [], notes = [];
@@ -25,7 +25,7 @@ function build(slot, xs, extra = {}) {
 async function plan(slot) {
   if (slot === 'closing') { let l = all.filter(o => o.deadline === plus(1)), soon = false; if (!l.length) { l = all.filter(o => o.deadline > plus(1) && o.deadline <= plus(4)); soon = true; } const fit = l.filter(o => !o.senior), top = [...fit, ...l.filter(o => o.senior)].slice(0, 9), order = ['education', 'opportunity', 'job']; await Promise.all(top.map(confirm)); return top.length ? build(slot, top.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || b.score - a.score).map(entry), { soon, rest: soon ? 0 : l.length - top.length }) : null; }
   const open = all.filter(o => o.kind === slot && !o.senior && o.deadline >= plus(3) && o.score >= (slot === 'job' ? 3 : 0)); let l = open.filter(o => !used(o, 60)); if (!l.length) l = open.filter(o => !used(o, 3)); // nothing new: what is still open may be shown again after some days
-  l = l.slice(0, 8); await Promise.all(l.map(confirm)); l.sort((a, b) => (b.score + (b.status === 'official' ? 3 : 0)) - (a.score + (a.status === 'official' ? 3 : 0))); const top = l.slice(0, 4); return top.length ? build(slot, top.map(entry), { others: all.filter(o => o.kind === slot).length - top.length }) : null;
+  l = l.slice(0, 8); await Promise.all(l.map(confirm)); { const seen = new Set(); l = l.filter(o => { const h = host(o.url), k = COPIES.test(h) ? o.id : h; if (o.earlier || (slot === 'opportunity' && seen.has(k))) return false; seen.add(k); return true; }); } l.sort((a, b) => (b.score + (b.status === 'official' ? 3 : 0)) - (a.score + (a.status === 'official' ? 3 : 0))); const top = l.slice(0, 4); return top.length ? build(slot, top.map(entry), { others: all.filter(o => o.kind === slot).length - top.length }) : null;
 }
 for (const slot of (only.length ? only : ['closing', 'job', 'education', 'opportunity'])) {
   const id = `auto-${today}-${slot}`, before = log.filter(x => x.id === id); if (!dry && (before.some(x => x.state === 'scheduled') || before.length > 2)) { console.log('done already', id); continue; }
