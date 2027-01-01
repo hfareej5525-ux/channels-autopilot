@@ -50,10 +50,11 @@ def topic():
     return os.environ.get("NTFY_TOPIC", "").strip() or (json.loads(f.read_text(encoding="utf-8"))["topic"] if f.exists() else "")
 
 
+# whatsapp:// lets Android ask which WhatsApp (normal or Business); wa.me always went to the Business app
 def push(name, title, body, link, when=None):
     share = f"{body}\n\n👉 {link}\n🌐 {CFG['site']}" + (f"\n💬 {LINKS['whatsapp']}" if LINKS.get("whatsapp") else "")
     msg = {"topic": name, "title": title, "message": body, "click": link, "priority": 4, "tags": ["loudspeaker"],
-           "actions": [{"action": "view", "label": "WhatsApp Share", "url": "https://wa.me/?text=" + quote(share), "clear": True},
+           "actions": [{"action": "view", "label": "WhatsApp Share", "url": "whatsapp://send?text=" + quote(share), "clear": True},
                        {"action": "copy", "label": "Copy", "value": share}, {"action": "view", "label": "Post", "url": link}]}
     if when and when > dt.datetime.now(TZ) + dt.timedelta(seconds=30):
         msg["delay"] = str(int(when.timestamp()))
