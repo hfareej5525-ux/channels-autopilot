@@ -10,5 +10,29 @@
   "seconds": 57.4,
   "facebook_id": "1852328506022764",
   "publish_at": "2027-01-01T20:30:00+05:30"
+ },
+ {
+  "id": "2026-12-31-education-uovt-degrees",
+  "kind": "education",
+  "title": "UoVT degree admission 2026/2027",
+  "source_url": "https://uovt.ac.lk/en/academics/admission_page",
+  "closing": "2027-01-29",
+  "at": "2027-01-01T10:22:38.083Z",
+  "state": "scheduled",
+  "seconds": 55.5,
+  "facebook_id": "1747004523663157",
+  "publish_at": "2027-01-01T18:30:00+05:30"
+ },
+ {
+  "id": "2026-12-31-job-aasl-management-assistant",
+  "kind": "job",
+  "title": "Airport & Aviation Services: Management Assistant Grade II",
+  "source_url": "https://www.airport.lk/aasl/careers/careers",
+  "closing": "2027-01-11",
+  "at": "2027-01-01T10:35:26.141Z",
+  "state": "scheduled",
+  "seconds": 54.5,
+  "facebook_id": "1178689684890922",
+  "publish_at": "2027-01-01T17:30:00+05:30"
  }
 ]
