@@ -44,5 +44,33 @@
  },
  "stories": {
   "per_week": 14
+ },
+ "links": {
+  "facebook": "https://www.facebook.com/1550547391475469",
+  "youtube": "",
+  "whatsapp": "",
+  "instagram": "",
+  "tiktok": ""
+ },
+ "notify": {
+  "kinds": [
+   "closing",
+   "job",
+   "education",
+   "opportunity",
+   "map"
+  ],
+  "poster_times": [
+   "09:00",
+   "18:00"
+  ]
+ },
+ "buffer": {
+  "minutes_after_facebook": 30,
+  "services": [
+   "tiktok",
+   "instagram",
+   "youtube"
+  ]
  }
 }

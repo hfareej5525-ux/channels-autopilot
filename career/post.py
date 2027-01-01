@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "autopilot"))
 from publish import GRAPH, TZ, fb_conf, fb_upload  # noqa: E402
+from after import promo  # noqa: E402
 import requests  # noqa: E402
 
 CFG = json.loads((ROOT / "career/config.json").read_text(encoding="utf-8"))
@@ -49,7 +50,7 @@ def album(fb, q, when):
         if "id" not in r:
             raise RuntimeError(f"poster upload failed: {r}")
         ids.append(r["id"])
-    data = {"message": q["caption"], "published": "false", "unpublished_content_type": "SCHEDULED",
+    data = {"message": q["caption"] + promo("facebook"), "published": "false", "unpublished_content_type": "SCHEDULED",
             "scheduled_publish_time": int(when.timestamp()), "access_token": tok}
     data.update({f"attached_media[{i}]": json.dumps({"media_fbid": x}) for i, x in enumerate(ids)})
     r = requests.post(f"{GRAPH}/{page}/feed", data=data, timeout=120).json()
@@ -92,7 +93,7 @@ def main():
             else:
                 try:
                     p = ROOT / f"out/{row['id']}.mp4"
-                    row["facebook_id"] = story(fb, q) if q["kind"] == "story" else album(fb, q, when) if q["kind"] == "poster" else fb_upload(fb, p, {"facebook": {"type": "reel", "caption": q["article"]}, "youtube": {"title": q["title"]}}, when)
+                    row["facebook_id"] = story(fb, q) if q["kind"] == "story" else album(fb, q, when) if q["kind"] == "poster" else fb_upload(fb, p, {"facebook": {"type": "reel", "caption": q["article"] + promo("facebook")}, "youtube": {"title": q["title"]}}, when)
                     row.update(state="scheduled", publish_at=when.isoformat())
                 except Exception as e:  # noqa: BLE001
                     row.update(state="failed", why=str(e)[:400].replace(fb["page_token"], "***"))
