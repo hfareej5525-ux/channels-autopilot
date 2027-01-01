@@ -1,0 +1,44 @@
+[
+ {
+  "id": "auto-2027-01-01-story1",
+  "auto": true,
+  "kind": "story",
+  "at": "2027-01-01T11:13:26.894Z",
+  "title": "வேலைவாய்ப்பு போஸ்டர்கள் 1 January 2027",
+  "closing": "2027-01-03",
+  "entries": [
+   {
+    "id": "auto-587ba90400cf",
+    "ids": [
+     "auto-587ba90400cf"
+    ],
+    "name": "Technical Officer (ICT)",
+    "closing": "2027-01-03",
+    "status": "official",
+    "source_url": "https://www.sjp.ac.lk/vacancies/non-academic-vacancies-open-recruitments-university-of-sri-jayewardenepura-10/"
+   }
+  ],
+  "state": "made"
+ },
+ {
+  "id": "auto-2027-01-01-story2",
+  "auto": true,
+  "kind": "story",
+  "at": "2027-01-01T11:13:29.530Z",
+  "title": "வேலைவாய்ப்பு போஸ்டர்கள் 1 January 2027",
+  "closing": "2027-01-03",
+  "entries": [
+   {
+    "id": "auto-b9a8297f41ae",
+    "ids": [
+     "auto-b9a8297f41ae"
+    ],
+    "name": "Public Health Inspector, Supervisor (Civil)",
+    "closing": "2027-01-03",
+    "status": "official",
+    "source_url": "https://www.sjp.ac.lk/vacancies/non-academic-vacancies-open-recruitments-university-of-sri-jayewardenepura-10/"
+   }
+  ],
+  "state": "made"
+ }
+]
