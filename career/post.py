@@ -26,6 +26,18 @@ def slot(kind, log, now):
     raise RuntimeError("no free time")
 
 
+def fixed(at, log, now):
+    """The daily time of a video, or half an hour from now when the run is late."""
+    h, m = map(int, at.split(":"))
+    d = now.astimezone(TZ).replace(hour=h, minute=m, second=0, microsecond=0)
+    if d < now + dt.timedelta(minutes=20):
+        d = (now.astimezone(TZ) + dt.timedelta(minutes=35)).replace(second=0, microsecond=0)
+    taken = {x.get("publish_at") for x in log}
+    while d.isoformat() in taken:
+        d += dt.timedelta(minutes=30)
+    return d
+
+
 def main():
     log = json.loads(LOG.read_text(encoding="utf-8"))
     fb = fb_conf("5_Career_Guider")
@@ -33,11 +45,11 @@ def main():
         if row["state"] == "made":
             q = json.loads((ROOT / f"out/{row['id']}.json").read_text(encoding="utf-8"))
             now = dt.datetime.now(TZ)
-            when = slot("roundup" if q.get("entries") else q["kind"], log, now)
+            when = fixed(q["at"], log, now) if q.get("auto") else slot("roundup" if q.get("entries") else q["kind"], log, now)
             closes = dt.datetime.fromisoformat(q["closing"] + "T23:59:59+05:30")
             if not CFG["auto_post"] or not fb:
                 row.update(state="waiting", why="auto_post is off" if fb else "FB_5_CAREER_GUIDER secret is missing")
-            elif closes - when < dt.timedelta(days=1):
+            elif closes - when < dt.timedelta(hours=3 if q.get("auto") else 24) or (q.get("auto") and when.date() != now.date()):
                 row.update(state="failed", why=f"would go out at {when.isoformat()}, too close to the closing day")
             else:
                 try:
@@ -50,6 +62,7 @@ def main():
             row["state"] = "waiting"  # the free voices of the day are used up: it is made on the next run
         if row["state"] != "waiting":
             log.append(row)
+            LOG.write_text(json.dumps(log[-800:], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")  # at once: a crash must not post it twice
         print(row["state"], row["id"], row.get("publish_at", ""), row.get("why", ""))
     LOG.write_text(json.dumps(log[-800:], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 

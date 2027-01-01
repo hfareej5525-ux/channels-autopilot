@@ -1,0 +1,66 @@
+name: 5 Career Guider daily (4 videos, no Claude)
+# The website list -> rules -> official page looked up -> fixed sentences -> Google voice -> video -> scheduled reels -> report.
+on:
+  schedule:
+    - cron: '35 23 * * *'   # 05:05 in Sri Lanka: all four
+    - cron: '50 0 * * *'    # 06:20: what is missing (GitHub sometimes starts late or not at all)
+    - cron: '25 8 * * *'    # 13:55: what is missing, after the free voices of the day are renewed
+  workflow_dispatch:
+    inputs:
+      kinds: { description: 'closing job education opportunity (empty: all)', default: '' }
+      mode: { description: 'post = schedule on Facebook, test = only make, plan = only choose', default: 'plan' }
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: career-guider
+  cancel-in-progress: false
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }   # the newest log, also when this run had to wait for another
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install tools
+        run: |
+          again() { for i in 1 2 3; do timeout 240 "$@" && return 0; echo "again: $*"; sleep 10; done; return 1; }
+          again npm install --no-audit --no-fund --ignore-scripts
+          command -v ffmpeg && command -v pdftotext || { again sudo apt-get update -qq; again sudo apt-get install -y -qq ffmpeg poppler-utils; }
+          again pip install -q requests
+      - name: Choose, speak, draw
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY_CAREER || secrets.GEMINI_API_KEY }}
+          KINDS: ${{ inputs.kinds }}
+          MODE: ${{ inputs.mode || 'post' }}
+        run: |
+          [[ "$KINDS" =~ ^[a-z\ ]*$ ]] || exit 1
+          node career/daily.mjs $([ "$MODE" = plan ] && echo --dry) $KINDS
+      - name: Schedule on Facebook
+        if: (inputs.mode || 'post') == 'post'
+        env:
+          FB_5_CAREER_GUIDER: ${{ secrets.FB_5_CAREER_GUIDER }}
+        run: python career/post.py
+      - name: Remember
+        if: always() && (inputs.mode || 'post') == 'post'
+        run: |
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          git add career/log.json; git diff --cached --quiet && exit 0
+          git commit -q -m "career: daily log"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && exit 0; sleep 10; done; exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: career-daily, path: "out/*.*", retention-days: 7, if-no-files-found: ignore }
+      - name: Copies to look at (branch career-videos, only the newest run)
+        if: always() && hashFiles('out/*.json') != ''
+        run: |
+          D=$(mktemp -d); cp out/*.mp4 out/*.json "$D" 2>/dev/null || true; cd "$D"; git init -q -b career-videos
+          git config user.name "autopilot"; git config user.email "autopilot@users.noreply.github.com"
+          git add -A; git commit -q -m "newest Career Guider videos"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" career-videos
+      - name: Report to the owner
+        if: always() && (inputs.mode || 'post') == 'post'
+        env: { GH_TOKEN: '${{ github.token }}', JOB_STATUS: '${{ job.status }}' }
+        run: python career/report.py

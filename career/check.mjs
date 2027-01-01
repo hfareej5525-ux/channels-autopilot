@@ -8,9 +8,9 @@ const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 
 const T = ['ஜனவரி', 'பெப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஓகஸ்ட்', 'செப்டம்பர்', 'ஒக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
 /** Sites that copy notices. They may lead to a notice but are never its source. */
 const COPIES = /(^|\.)(gazette\.lk|plusinfo\.lk|gkiqmaster\.com|tamilguru\.lk|guruwaraya\.lk|ceylonvacancy\.com|governmentjobs\.lk|itpro\.lk|topjobs\.lk|facebook\.com|wa\.me|t\.me|youtube\.com|blogspot\.com)$/i;
-export const TOPICS = ['plane', 'medical', 'computer', 'train', 'law', 'farm', 'book', 'bank', 'globe', 'gear', 'camera', 'bag', 'cap', 'star'];
+export const TOPICS = ['plane', 'medical', 'computer', 'train', 'law', 'farm', 'book', 'bank', 'globe', 'gear', 'camera', 'bag', 'cap', 'star', 'clock'];
 const dress = q => [...(q.topic && !TOPICS.includes(q.topic) ? ['topic: one of ' + TOPICS.join(', ')] : []), ...(q.photo && !/^File:.+\.(jpe?g|png)$/i.test(q.photo) ? ['photo: a Wikimedia Commons name, "File:....jpg"'] : [])];
-export function problems(q, now = Date.now(), log = readLog()) { return [...dress(q), ...(q.entries ? roundup(q, now, log) : single(q, now, log))]; }
+export function problems(q, now = Date.now(), log = readLog()) { if (q.auto) return [...dress(q), ...automatic(q, now, log)]; return [...dress(q), ...(q.entries ? roundup(q, now, log) : single(q, now, log))]; }
 /** Several notices in one video: every one of them has its own official source, words and closing date. "closing" of the item is the earliest of them. */
 function roundup(q, now, log) {
   const e = [], need = (ok, m) => { if (!ok) e.push(m); }, L = q.entries, a = q.article || '', sc = q.scenes || [];
@@ -21,6 +21,16 @@ function roundup(q, now, log) {
   const shown = sc.filter(s => s.type === 'list').flatMap(s => s.items || []); need(sc[0]?.type === 'hook' && sc.at(-1)?.type === 'end' && !sc.some(s => s.type === 'date'), 'hook first, end last, no date scene'); need(L.every(x => shown.some(t => new RegExp(`(^|\\D)${+x.closing.slice(8)} ${MONTHS[+x.closing.slice(5, 7) - 1].slice(0, 3)}`, 'i').test(t))), 'lists: every entry shown with its date like "11 Jan"');
   sc.forEach((s, i) => { need((s.say || '').trim().length > 8 && !/\n/.test(s.say), `scene ${i + 1}: say`); if (s.type === 'list') need(s.items?.length <= 4 && s.items.every(x => x.length <= 90), `scene ${i + 1}: up to 4 short items`); });
   need(a.length > 200 && a.length < 4000 && a.includes(CFG.site) && /AI/.test(a), 'article: length, website link, AI voice'); return e;
+}
+/** The daily videos that are put together without any AI: every picture, sentence and link is compared with the notice it came from. */
+function automatic(q, now, log) {
+  const e = [], need = (ok, m) => { if (!ok) e.push(m); }, L = q.entries || [], a = q.article || '', sc = q.scenes || [], today = day(now), say = sc.map(s => s.say).join(' ');
+  need(/^auto-\d{4}-\d\d-\d\d-(job|education|opportunity|closing)$/.test(q.id || ''), 'id'); need(q.checked === today && q.id.slice(5, 15) === today, 'must be made today'); need(!log.some(x => x.state === 'scheduled' && x.id === q.id), 'already posted today'); need(L.length >= 1 && L.length <= 9, '1 to 9 entries');
+  need(sc[0]?.type === 'hook' && sc.at(-1)?.type === 'end', 'hook first, end last'); sc.forEach((s, i) => need((s.say || '').trim().length > 8 && !/[\n<>{}]|undefined|null|NaN|https?:/.test(s.say), `scene ${i + 1}: say`));
+  const cards = sc.filter(s => s.type === 'card'), due = sc.filter(s => s.type === 'due').flatMap(s => s.items); need(cards.length + due.length === L.length, 'every entry is shown once');
+  L.forEach((x, i) => { const n = `entry ${i + 1}: `, c = cards[i] || due[i] || {}; need(/^\d{4}-\d\d-\d\d$/.test(x.closing || '') && x.closing > today, n + 'closing date'); need(x.name?.length > 2 && c.t === x.name, n + 'name'); need(['official', 'unofficial'].includes(x.status), n + 'status'); need(c.ok === (x.status === 'official'), n + 'label on the picture'); let h = ''; try { h = new URL(x.source_url).hostname; } catch { e.push(n + 'link'); }
+    if (x.status === 'official') need(!COPIES.test(h) && (x.evidence || '').length > 10, n + 'called confirmed without an official page'); need(a.includes(x.source_url) && dateIn(x.closing, a), n + 'link and date in the description'); if (c.date) need(c.date === `${+x.closing.slice(8)} ${MONTHS[+x.closing.slice(5, 7) - 1][0] + MONTHS[+x.closing.slice(5, 7) - 1].slice(1).toLowerCase()} ${x.closing.slice(0, 4)}`, n + 'date on the picture'); else need(+c.day === +x.closing.slice(8), n + 'day on the picture'); need(say.includes(T[+x.closing.slice(5, 7) - 1]) || q.day_word, n + 'month is not spoken'); });
+  if (L.some(x => x.status === 'unofficial')) need(a.includes('உறுதிப்படுத்தப்படாதது') && say.includes('உறுதிப்படுத்தப்படாத'), 'unconfirmed notices must be called so'); need(a.length > 200 && a.length < 6000 && a.includes(CFG.site) && /AI/.test(a), 'description'); return e;
 }
 const dateIn = (c, a) => { const [y, m, d] = c.split('-').map(Number); return new RegExp(`(^|\\D)0?${d}\\s*(${MONTHS[m - 1]}|${T[m - 1]})\\s*${y}`, 'i').test(a); };
 function single(q, now, log) {
