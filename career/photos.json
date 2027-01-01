@@ -19,10 +19,164 @@
   "File:20160122 Sri Lanka 3618 Colombo sRGB (25470234540).jpg"
  ],
  "bag": [
+  "File:Desktop with laptop and calculator (Unsplash).jpg",
+  "File:Clean minimalist office (Unsplash).jpg",
+  "File:Benjamin Child 2015 (Unsplash).jpg",
   "File:20160122 Sri Lanka 3618 Colombo sRGB (25470234540).jpg"
  ],
  "camera": [
   "File:Photographer Silhouette.jpg",
   "File:2016-10 silhouette photographer sunset quebec.jpg"
+ ],
+ "medical": [
+  "File:2023 Stetoskop.jpg",
+  "File:Doctors stethoscope 1.jpg"
+ ],
+ "computer": [
+  "File:Colorful lines of code (Unsplash).jpg",
+  "File:Desktop after work (Unsplash).jpg"
+ ],
+ "farm": [
+  "File:Lush Paddy fields (7567531646).jpg",
+  "File:Greenery paddy field.jpg",
+  "File:Morning through paddy fields.jpg"
+ ],
+ "animal": [
+  "File:Dairy cattle at Liouying, Tainan 20210501 01.jpg",
+  "File:Dairy cattle in Nova Scotia.jpg"
+ ],
+ "gear": [
+  "File:A variety of tools - 2.jpg"
+ ],
+ "train": [
+  "File:Srilankan train.jpg"
+ ],
+ "law": [
+  "File:Block Gavel (8595524355).jpg"
+ ],
+ "account": [
+  "File:Analyzing Financial Data (5099605109).jpg",
+  "File:Calculator Office.jpg"
+ ],
+ "teach": [
+  "File:St. Pius X school classroom.jpg"
+ ],
+ "gov": [
+  "File:Old Parliament Building, Colombo.JPG",
+  "File:LK-Colombo-altes-parlament.jpg",
+  "File:Sri Lanka Independence Square.jpg"
+ ],
+ "who": [
+  [
+   "Peradeniya(?!.*Botanic)",
+   [
+    "File:University pera.jpg",
+    "File:University of Peradeniya.JPG",
+    "File:Univesity of peradeniya.jpg"
+   ]
+  ],
+  [
+   "Jayewardenepura",
+   [
+    "File:Students Hero Statue Sri Jayewardenepura University Sri Lanka.jpg",
+    "File:University of Sri Jayewardenepura Sumangala Building and Science Faculty.JPG"
+   ]
+  ],
+  [
+   "Sabaragamuwa University",
+   [
+    "File:SABARAGAMUWA UNIVERSITY OF SRI LANKA - panoramio.jpg"
+   ]
+  ],
+  [
+   "Wayamba University",
+   [
+    "File:WUSL001.jpg",
+    "File:FAPM-home-page-Image.jpg"
+   ]
+  ],
+  [
+   "Rajarata",
+   [
+    "File:FASc in RUSL.jpg"
+   ]
+  ],
+  [
+   "South Eastern University",
+   [
+    "File:Library of South Eastern University of Sri Lanka, Oluvil.jpg",
+    "File:South Eastern University Sri Lanka 1.jpg"
+   ]
+  ],
+  [
+   "Eastern University",
+   [
+    "File:Faculty of Health-Care Sciences, Eastern University, Batticaloa..JPG"
+   ]
+  ],
+  [
+   "University of Ruhuna",
+   [
+    "File:Ruhuna3.jpg",
+    "File:Ruhuna University air view.jpg"
+   ]
+  ],
+  [
+   "University of Kelaniya",
+   [
+    "File:Faculty of Science, University of Kelaniya.jpg"
+   ]
+  ],
+  [
+   "University of Colombo",
+   [
+    "File:University of Colombo School of Computing - panoramio.jpg"
+   ]
+  ],
+  [
+   "Botanic",
+   [
+    "File:Botanical Garden of Peradeniya 03.jpg",
+    "File:Alley in Royal Botanical Gardens.jpg"
+   ]
+  ],
+  [
+   "Central Bank",
+   [
+    "File:Iconic CBSL Building.png"
+   ]
+  ],
+  [
+   "\\bBank\\b",
+   [
+    "File:Analyzing Financial Data (5099605109).jpg",
+    "File:Calculator Office.jpg"
+   ]
+  ],
+  [
+   "Railway",
+   [
+    "File:Srilankan train.jpg"
+   ]
+  ],
+  [
+   "Road Development|\\bRDA\\b|Highway",
+   [
+    "File:Autoroute Galle-Colombo.jpg"
+   ]
+  ],
+  [
+   "\\bTea\\b",
+   [
+    "File:Tea country.jpg"
+   ]
+  ],
+  [
+   "Airport|\\bAASL\\b",
+   [
+    "File:Bandaranaike International Airport - BIA.jpg",
+    "File:Bandaranaike International Airport (2).jpg"
+   ]
+  ]
  ]
 }

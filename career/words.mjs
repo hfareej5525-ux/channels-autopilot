@@ -39,3 +39,5 @@ export const END = ['மற்ற எல்லா வாய்ப்புகள
 export const UNSURE = 'உறுதிப்படுத்தப்படாதது என்று இருப்பவற்றை, official website ல பார்த்த பிறகே விண்ணப்பிங்க.';
 export const LABEL = { official: 'உறுதிப்படுத்தப்பட்டது', unofficial: 'உறுதிப்படுத்தப்படாதது' };
 export const KIND = { job: 'வேலைவாய்ப்பு', education: 'கல்வி வாய்ப்பு', opportunity: 'புதிய வாய்ப்பு', closing: 'நாளையோடு முடிபவை' };
+// The line on a poster that speaks to the right person
+export const CALL = { ol: 'O/L முடித்தவரா?', al: 'A/L முடித்தவரா?', 'ol+al': 'O/L, A/L முடித்தவரா?', nvq: 'NVQ முடித்தவரா?', diploma: 'Diploma முடித்தவரா?', degree: 'பட்டதாரியா?', medical: 'சுகாதாரத் துறையில் வேலை தேடுகிறீர்களா?', computer: 'தொழில்நுட்ப வேலை தேடுகிறீர்களா?', gear: 'தொழில்நுட்ப வேலை தேடுகிறீர்களா?', bank: 'வங்கி, நிதித் துறை வேலை தேடுகிறீர்களா?', book: 'ஆசிரியர் வேலை தேடுகிறீர்களா?', farm: 'விவசாயத் துறை வேலை தேடுகிறீர்களா?', job: 'புதிய வேலை தேடுகிறீர்களா?' };

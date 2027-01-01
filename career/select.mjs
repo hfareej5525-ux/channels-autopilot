@@ -55,4 +55,8 @@ export async function confirm(o) {
 }
 const TOPIC = [[/agri|farm|livestock|animal|tea |fisher/i, 'farm'], [/hungar|japan|korea|UNOPS|united nations/i, 'globe'], [/nurs|medic|health|hospital|ambulance|EMT|MLT|pharma|suwa/i, 'medical'], [/railway|train\b/i, 'train'], [/airport|aviation|airline|pilot|cabin/i, 'plane'], [/\bIT\b|\bICT\b|[Cc]omput|[Ss]oftware|Programm|Full Stack|Digital|[Ii]nformation [Tt]ech|Network/, 'computer'], [/bank|financ|account/i, 'bank'], [/law|legal|court|judic/i, 'law'], [/agri|farm|livestock|animal|tea |fisher/i, 'farm'], [/photo|film|media|broadcast/i, 'camera'], [/teach|school|libra|b\.?ed/i, 'book'], [/technic|electric|mechanic|engineer|vocational|weld|driver|factory/i, 'gear'], [/hungar|japan|korea|abroad|foreign|world|UNOPS|international|united nations/i, 'globe']];
 export const topicOf = (o, d) => TOPIC.find(([r]) => r.test(o.title + ' ' + (o.f.who || '')))?.[1] || d;
+/** Which real photo fits: first the institution itself, then the kind of work, then a government building, last an office. */
+export const workOf = name => [[/livestock|animal|veterin|dairy/i, 'animal'], [/teach|lecturer|instructor|b\.?ed\b|tutor/i, 'teach'], [/account|audit|financ|cashier|loan|bank/i, 'account']].find(([r]) => r.test(name))?.[1] || topicOf({ title: name, f: {} }, '');
+export function photosFor(name, who, topic, lib) { const t = `${name} ${who || ''}`, work = workOf(name);
+  return lib.who.find(([r]) => new RegExp(r, 'i').test(t))?.[1] || lib[work] || (/ministry|province|provincial|department|authority|commission|secretariat|council|board|government/i.test(t) && lib.gov) || lib[topic] || lib.bag; }
 export const levelOf = o => level(o.f);
