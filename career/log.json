@@ -64,5 +64,140 @@
     "id": "auto-de22831015db"
    }
   ]
+ },
+ {
+  "id": "auto-2027-01-01-poster5",
+  "auto": true,
+  "kind": "poster",
+  "at": "2027-01-01T11:11:57.324Z",
+  "title": "வேலைவாய்ப்பு போஸ்டர்கள் 1 January 2027",
+  "closing": "2027-01-03",
+  "entries": [
+   {
+    "id": "auto-587ba90400cf",
+    "ids": [
+     "auto-587ba90400cf"
+    ],
+    "name": "Technical Officer (ICT)",
+    "closing": "2027-01-03",
+    "status": "official",
+    "source_url": "https://www.sjp.ac.lk/vacancies/non-academic-vacancies-open-recruitments-university-of-sri-jayewardenepura-10/"
+   },
+   {
+    "id": "auto-b9a8297f41ae",
+    "ids": [
+     "auto-b9a8297f41ae"
+    ],
+    "name": "Public Health Inspector, Supervisor (Civil)",
+    "closing": "2027-01-03",
+    "status": "official",
+    "source_url": "https://www.sjp.ac.lk/vacancies/non-academic-vacancies-open-recruitments-university-of-sri-jayewardenepura-10/"
+   },
+   {
+    "id": "auto-9a9ae1a95b2d",
+    "ids": [
+     "auto-9a9ae1a95b2d",
+     "g-2026-12-22-2"
+    ],
+    "name": "Investment Board (BOI) - Technical Officers / Assistants (Civil), Security Guard",
+    "closing": "2027-01-03",
+    "status": "unofficial",
+    "source_url": "https://www.plusinfo.lk/2026/12/investment-board-boi-job-vacancies-2027.html"
+   }
+  ],
+  "state": "scheduled",
+  "facebook_id": "1550547391475469_122103086043602564",
+  "publish_at": "2027-01-01T18:00:00+05:30"
+ },
+ {
+  "id": "auto-2027-01-01-poster6",
+  "auto": true,
+  "kind": "poster",
+  "at": "2027-01-01T11:12:12.617Z",
+  "title": "வேலைவாய்ப்பு போஸ்டர்கள் 1 January 2027",
+  "closing": "2027-01-03",
+  "entries": [
+   {
+    "id": "auto-8469f745ed44",
+    "ids": [
+     "auto-8469f745ed44",
+     "auto-5610490f3834",
+     "auto-92ba500313b2"
+    ],
+    "name": "Technical Officer – Staff Loan Division",
+    "closing": "2027-01-03",
+    "status": "unofficial",
+    "source_url": "https://www.gazette.lk/dl/2026/12/Technical-Officer-CBSL-E.pdf"
+   },
+   {
+    "id": "auto-a9d1653d05db",
+    "ids": [
+     "auto-a9d1653d05db"
+    ],
+    "name": "Management Service Officer",
+    "closing": "2027-01-04",
+    "status": "unofficial",
+    "source_url": "https://drive.google.com/file/d/1miB0XGn2gWjAMgXdFZlmgZKl2foYrGC6/view"
+   },
+   {
+    "id": "auto-2d622da6b87c",
+    "ids": [
+     "auto-2d622da6b87c"
+    ],
+    "name": "Technical Officer (Biomedical)",
+    "closing": "2027-01-04",
+    "status": "unofficial",
+    "source_url": "https://www.gazette.lk/dl/2026/12/Technical-Officer-MOH-E.pdf"
+   }
+  ],
+  "state": "scheduled",
+  "facebook_id": "1550547391475469_122103086235602564",
+  "publish_at": "2027-01-01T22:00:00+05:30"
+ },
+ {
+  "id": "auto-2027-01-01-story1",
+  "auto": true,
+  "kind": "story",
+  "at": "2027-01-01T11:13:26.894Z",
+  "title": "வேலைவாய்ப்பு போஸ்டர்கள் 1 January 2027",
+  "closing": "2027-01-03",
+  "entries": [
+   {
+    "id": "auto-587ba90400cf",
+    "ids": [
+     "auto-587ba90400cf"
+    ],
+    "name": "Technical Officer (ICT)",
+    "closing": "2027-01-03",
+    "status": "official",
+    "source_url": "https://www.sjp.ac.lk/vacancies/non-academic-vacancies-open-recruitments-university-of-sri-jayewardenepura-10/"
+   }
+  ],
+  "state": "scheduled",
+  "facebook_id": "1590393802908588",
+  "publish_at": "2027-01-01T16:43:40+05:30"
+ },
+ {
+  "id": "auto-2027-01-01-story2",
+  "auto": true,
+  "kind": "story",
+  "at": "2027-01-01T11:13:29.530Z",
+  "title": "வேலைவாய்ப்பு போஸ்டர்கள் 1 January 2027",
+  "closing": "2027-01-03",
+  "entries": [
+   {
+    "id": "auto-b9a8297f41ae",
+    "ids": [
+     "auto-b9a8297f41ae"
+    ],
+    "name": "Public Health Inspector, Supervisor (Civil)",
+    "closing": "2027-01-03",
+    "status": "official",
+    "source_url": "https://www.sjp.ac.lk/vacancies/non-academic-vacancies-open-recruitments-university-of-sri-jayewardenepura-10/"
+   }
+  ],
+  "state": "scheduled",
+  "facebook_id": "1490509845959710",
+  "publish_at": "2027-01-01T16:43:44+05:30"
  }
 ]
