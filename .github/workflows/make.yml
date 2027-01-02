@@ -33,6 +33,8 @@ jobs:
       - name: Write scripts, voices and videos (Gemini + studio)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_KEY_PA: ${{ secrets.GEMINI_KEY_PA }}
+          GEMINI_KEY_WI: ${{ secrets.GEMINI_KEY_WI }}
           PW_CHANNEL: chrome
         run: node autopilot/make.mjs "${{ github.event.inputs.channel || 'auto' }}"
       - name: Sound to AAC

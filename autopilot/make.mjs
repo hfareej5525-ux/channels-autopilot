@@ -10,7 +10,8 @@ const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'autopilot/config.json'),
 const STATE_F = path.join(ROOT, 'autopilot/state.json');
 const state = fs.existsSync(STATE_F) ? JSON.parse(fs.readFileSync(STATE_F, 'utf8')) : {};
 const OUT = path.join(ROOT, 'out');
-const KEY = process.env.GEMINI_API_KEY || '';
+const KEY0 = process.env.GEMINI_API_KEY || '';
+let KEY = KEY0; /* each job may use its own key (own Google project = own free daily quota) */
 const MOCK = process.env.AUTOPILOT_MOCK === '1';            // local test without Gemini
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -288,6 +289,7 @@ if (CFG.pa.enabled && (want === 'pa' || want === 'auto')) jobs.push(['Pause & An
 if (CFG.whatif.enabled && (want === 'whatif' || (want === 'auto' && daysSince(state.wi_last) >= CFG.whatif.every_days))) jobs.push(['What If', makeWI]);
 fs.mkdirSync(OUT, { recursive: true });
 for (const [name, fn] of jobs) {
+  KEY = (name === 'Pause & Answer' ? process.env.GEMINI_KEY_PA : process.env.GEMINI_KEY_WI) || KEY0;
   try { await fn(); } catch (e) { log('✗', name, e.stack || e.message); fails.push(`${name}: ${e.message}`); }
 }
 fs.writeFileSync(path.join(OUT, 'errors.txt'), fails.join('\n'));
